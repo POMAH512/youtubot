@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "youtubot"
+version = "0.1.0"
+description = "YouTube music search/download core with a filesystem worker (radio) and a Telegram bot adapter."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "POMAH512" }]
+keywords = ["youtube", "yt-dlp", "music", "telegram", "radio"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "yt-dlp>=2024.1.1",
+    "yt-dlp-ejs",
+]
+
+[project.optional-dependencies]
+bot = ["python-telegram-bot>=20.7"]
+dev = ["ruff>=0.5", "pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+youtubot = "youtubot.cli:main"
+youtubot-worker = "youtubot.worker:main"
+youtubot-bot = "youtubot.adapters.telegram_bot:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/youtubot"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
