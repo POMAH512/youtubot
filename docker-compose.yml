@@ -1,0 +1,24 @@
+# One image, two services: the filesystem worker and the Telegram bot.
+# `user` matches the host uid (Roman = 1000) so bind-mounted files are writable.
+# cookies.txt is mounted read-only; the entrypoint copies it to a writable path
+# because yt-dlp rewrites its cookie jar.
+services:
+  worker:
+    build: .
+    image: youtubot:latest
+    env_file: [.env]
+    user: "1000:1000"
+    volumes:
+      - ./downloads:/app/downloads
+      - ./cookies.txt:/app/cookies.txt:ro
+    restart: unless-stopped
+
+  bot:
+    image: youtubot:latest
+    env_file: [.env]
+    user: "1000:1000"
+    volumes:
+      - ./downloads:/app/downloads
+      - ./cookies.txt:/app/cookies.txt:ro
+    restart: unless-stopped
+    command: ["youtubot-bot"]

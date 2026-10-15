@@ -1,0 +1,3 @@
+# Install with: crontab /home/Roman/youtubot/deploy/crontab.example
+# Weekly yt-dlp refresh (Mondays 04:00).
+0 4 * * 1 /home/Roman/youtubot/deploy/update.sh >> /home/Roman/youtubot/update.log 2>&1
