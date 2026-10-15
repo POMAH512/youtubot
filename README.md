@@ -1,80 +1,85 @@
 # youtubot
 
-**English** | [Русский](README.ru.md)
+[English](README.en.md) | **Русский**
 
-YouTube music search/download **core** with two thin front-ends:
+[![CI](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml/badge.svg)](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](pyproject.toml)
 
-| Component | Entry point | What it does |
-|-----------|-------------|--------------|
-| **worker** | `youtubot-worker` | Watches channel folders for a `request.txt`, builds a wave from a YouTube Mix, writes `playlist.txt` and downloads the missing tracks as Opus/`.ogg` (radio worker). |
-| **bot** | `youtubot-bot` | Telegram adapter: answers a query with a choice of tracks (inline buttons, per-user queues, covers). |
-| **cli** | `youtubot` | One-shot: search and download N tracks to a folder. |
+Ядро поиска/скачивания музыки с YouTube с двумя тонкими фронтендами:
 
-The core (`config`, `library`, `search`, `download`, `urls`) has **no Telegram
-dependency** — the bot is a thin adapter on top of it.
+| Компонент | Точка входа | Что делает |
+|-----------|-------------|------------|
+| **worker** | `youtubot-worker` | Следит за папками-каналами: находит `request.txt`, собирает волну из YouTube-Mix, пишет `playlist.txt` и докачивает отсутствующие треки в Opus/`.ogg` (радио-воркер). |
+| **bot** | `youtubot-bot` | Telegram-адаптер: отвечает на запрос выбором треков (инлайн-кнопки, персональные очереди, обложки). |
+| **cli** | `youtubot` | Разовый запуск: поиск и скачивание N треков в папку. |
 
-## Architecture
+Ядро (`config`, `library`, `search`, `download`, `urls`) **не зависит от Telegram** —
+бот это лишь тонкий адаптер поверх него.
+
+## Архитектура
 
 ```
-                  ┌─────────────┐   request.txt    ┌────────────┐
-  Telegram user ──►│  bot (adapter)│──────────────►│            │
-                  └─────────────┘                 │   worker   │──► playlist.txt
-   web UI      ────────────────── request.txt ──►│            │──► *.ogg (Opus)
-                                                  └────────────┘   + known.txt
-                                                       │
-                                        core: search / download / library
+                  ┌──────────────┐   request.txt    ┌────────────┐
+  Telegram user ──►│ bot (адаптер) │───────────────►│            │
+                  └──────────────┘                  │   worker   │──► playlist.txt
+   web UI      ─────────────────── request.txt ──► │            │──► *.ogg (Opus)
+                                                   └────────────┘   + known.txt
+                                                        │
+                                         ядро: search / download / library
 ```
 
-The worker contract is intentionally file-based: **anything** that drops a
-`request.txt` with a query into a music folder gets a wave of tracks — a bot, a
-web UI or a script, all decoupled from the download logic.
+Контракт воркера намеренно файловый: **что угодно**, положившее `request.txt`
+с запросом в папку-канал, получает волну треков — бот, веб-морда или скрипт,
+всё отвязано от логики скачивания.
 
-## Install
+## Быстрый старт
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -e ".[bot,dev]"     # omit ",bot" if you only need the worker
-cp .env.example .env            # fill in TELEGRAM_BOT_TOKEN etc.
+pip install -e ".[bot,dev]"     # без ",bot" если нужен только воркер
+cp .env.example .env            # заполнить TELEGRAM_BOT_TOKEN и т.п.
 ```
 
-Requires **ffmpeg** and, for yt-dlp's YouTube signature solving, **deno** on
-`PATH` (both are installed in the Docker image).
+Требуется **ffmpeg** и, для решения YouTube-подписей в yt-dlp, **deno** в `PATH`
+(оба ставятся в Docker-образе). Пакет `yt-dlp-ejs` тянется как зависимость и
+обеспечивает JS-решение подписей.
 
-## Configuration (environment)
+### Конфигурация (переменные окружения)
 
-| Variable | Default | Meaning |
-|----------|---------|---------|
-| `TELEGRAM_BOT_TOKEN` | — | Bot token (bot only). Keep in `.env`, never in git. |
-| `YOUTUBOT_DOWNLOADS_DIR` | `./downloads` | Download root. |
-| `YOUTUBOT_MUSIC_DIRS` | `./downloads/pi:./downloads/pi-browser` | Folders scanned for `request.txt` (`os.pathsep`-separated). |
-| `YOUTUBOT_WEB_CHANNELS_ROOT` | `./downloads/web` | Per-user channels auto-discovered as subfolders. |
-| `YTDLP_COOKIES` | `./cookies.txt` | yt-dlp cookies file. |
-| `YOUTUBOT_FALLBACK_QUERIES` | `зомб занят` | Tried in order when the query yields nothing. |
-| `YOUTUBOT_SELECT_COUNT` | `6` | Tracks per wave (first + N-1 random). |
-| `YOUTUBOT_MAX_DURATION` | `420` | Max single-track duration (s). |
-| `YOUTUBOT_BOTBLOCK_COOLDOWN` | `1800` | Cooldown after a YouTube bot-check (s). |
-| `YOUTUBOT_FFMPEG` / `YOUTUBOT_FFPROBE` | `ffmpeg`/`ffprobe` | Tool overrides. |
+| Переменная | По умолчанию | Значение |
+|------------|--------------|----------|
+| `TELEGRAM_BOT_TOKEN` | — | Токен бота (только для bot). Хранить в `.env`, не в git. |
+| `YOUTUBOT_DOWNLOADS_DIR` | `./downloads` | Корень загрузок. |
+| `YOUTUBOT_MUSIC_DIRS` | `./downloads/pi:./downloads/pi-browser` | Папки для поиска `request.txt` (разделитель `os.pathsep`). |
+| `YOUTUBOT_WEB_CHANNELS_ROOT` | `./downloads/web` | Персональные каналы — авто-подпапки. |
+| `YTDLP_COOKIES` | `./cookies.txt` | Файл cookies для yt-dlp. |
+| `YOUTUBOT_FALLBACK_QUERIES` | `зомб занят` | Пробуются по очереди, если запрос ничего не дал. |
+| `YOUTUBOT_SELECT_COUNT` | `6` | Треков в волне (первый + N-1 случайных). |
+| `YOUTUBOT_MAX_DURATION` | `420` | Максимальная длительность трека (с). |
+| `YOUTUBOT_BOTBLOCK_COOLDOWN` | `1800` | Пауза после bot-check YouTube (с). |
+| `YOUTUBOT_FFMPEG` / `YOUTUBOT_FFPROBE` | `ffmpeg`/`ffprobe` | Переопределение инструментов. |
 
-## Usage
+## Использование
 
 ```bash
-# one-shot download
+# разовое скачивание
 youtubot "Егор Летов" -n 6 -o ./out
 
-# worker (watch folders)
+# воркер (следит за папками)
 youtubot-worker
 
-# telegram bot
+# telegram-бот
 youtubot-bot
 ```
 
-Worker contract per music folder:
+Контракт воркера на папку-канал:
 
-- `request.txt` — input: the search query.
-- `playlist.txt` — output: the generated wave manifest (one title per line).
-- `known.txt` — the local library; matching tracks are not re-downloaded.
-- `*.ogg` — downloaded tracks (Opus).
+- `request.txt` — вход: поисковый запрос.
+- `playlist.txt` — выход: манифест сгенерированной волны (по одному названию в строке).
+- `known.txt` — локальная библиотека; совпавшие треки не скачиваются повторно.
+- `*.ogg` — скачанные треки (Opus).
 
 ## Docker
 
@@ -83,24 +88,36 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-Two services (`worker`, `bot`) from one image. `downloads/` is a bind mount and
-`cookies.txt` a read-only mount; secrets stay out of the image. See `AGENTS.md`
-for server deployment notes.
+Два сервиса (`worker`, `bot`) из одного образа. `downloads/` — bind-том,
+`cookies.txt` — read-only монтирование; секреты не попадают в образ.
 
-## Disclaimer
-
-Personal-use project. Downloading content from YouTube may violate YouTube's
-Terms of Service; use it only for content you have the right to download, at
-your own responsibility. No YouTube content is bundled with this repository.
-`yt-dlp` is used as a third-party dependency (Unlicense).
-
-## Development
+## Тестирование
 
 ```bash
-ruff check src tests
-pytest
+pip install -e ".[bot,dev]"
+pytest --cov=youtubot --cov-report=term-missing
 ```
 
-## License
+Покрытие ядра — ≥80% (порог зашит в CI). Тесты не ходят в сеть и не запускают
+реальные процессы: `yt-dlp`, `ffmpeg` и Telegram мокаются.
 
-MIT — see `LICENSE`.
+## Разработка
+
+```bash
+make install   # editable install + dev-инструменты
+make lint      # ruff check + ruff format --check
+make fmt       # авто-формат
+make test      # pytest
+make cov       # pytest + покрытие (порог 80%)
+```
+
+## Дисклеймер
+
+Проект для личного использования. Скачивание контента с YouTube может нарушать
+Условия использования YouTube; применяйте только к контенту, на скачивание
+которого у вас есть право, на свой риск. Контент YouTube в репозиторий не
+включён. `yt-dlp` используется как сторонняя зависимость (Unlicense).
+
+## Лицензия
+
+MIT — см. `LICENSE`.

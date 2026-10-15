@@ -1,4 +1,4 @@
-"""Small, dependency-free URL helpers (kept separate so they are easy to test)."""
+"""Небольшие хелперы для URL без зависимостей (вынесены отдельно ради тестируемости)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 
 
 def get_youtube_mix_playlist(track_url: str) -> str:
-    """Build the YouTube-Mix URL for a track."""
+    """Строит URL YouTube-Mix для трека."""
     parsed = urlparse(track_url)
     video_id = parse_qs(parsed.query).get("v", [None])[0]
     if not video_id:
@@ -16,11 +16,11 @@ def get_youtube_mix_playlist(track_url: str) -> str:
 
 
 def pick_video(entries: Any) -> tuple[str | None, str | None]:
-    """Return ``(url, title)`` of the first entry that is an actual video.
+    """Возвращает ``(url, title)`` первой записи, которая является реальным видео.
 
-    ``ytsearch`` can return a channel or playlist as the top hit; those cannot be
-    turned into a Mix, so skip them (channels have 24-char ids starting ``UC``,
-    video ids are 11 chars).
+    ``ytsearch`` может вернуть канал или плейлист как лучший результат; из них
+    нельзя сделать Mix, поэтому пропускаем их (у каналов id из 24 символов,
+    начинающийся с ``UC``, id видео — 11 символов).
     """
     for entry in entries or []:
         if not entry:

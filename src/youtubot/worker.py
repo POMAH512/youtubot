@@ -1,8 +1,8 @@
-"""Filesystem worker.
+"""Файловый воркер.
 
-Watches channel folders for a ``request.txt`` file, builds a wave of tracks from
-a YouTube Mix, writes the wave manifest to ``playlist.txt`` and downloads the
-tracks that are not yet in the local library (``known.txt``).
+Следит за папками каналов в ожидании файла ``request.txt``, собирает волну
+треков из YouTube Mix, пишет манифест волны в ``playlist.txt`` и скачивает
+треки, которых ещё нет в локальной библиотеке (``known.txt``).
 """
 
 from __future__ import annotations
@@ -20,13 +20,11 @@ from .search import get_playlist, get_track_info, get_youtube_mix_playlist
 
 log = logging.getLogger(__name__)
 
-_MEDIA_SUFFIXES = frozenset(
-    {".ogg", ".opus", ".webm", ".m4a", ".mp3", ".jpg", ".webp", ".png"}
-)
+_MEDIA_SUFFIXES = frozenset({".ogg", ".opus", ".webm", ".m4a", ".mp3", ".jpg", ".webp", ".png"})
 
 
 def _iter_dirs(settings: Settings) -> list[Path]:
-    """Configured music dirs plus auto-discovered web channels."""
+    """Настроенные музыкальные каталоги плюс автообнаруженные веб-каналы."""
     dirs = list(settings.music_dirs)
     root = settings.web_channels_root
     if root and root.is_dir():
@@ -40,22 +38,20 @@ def _iter_dirs(settings: Settings) -> list[Path]:
 
 
 async def _search_tracks(query: str, settings: Settings) -> tuple[list[dict], str | None]:
-    """Try the query, then each fallback; return (tracks, query_that_worked)."""
+    """Пробует запрос, затем каждый запасной; возвращает (треки, сработавший_запрос)."""
     for candidate in (query, *settings.fallback_queries):
         url, title = await get_track_info(candidate)
         if not url or not title:
             continue
         mix_url = get_youtube_mix_playlist(url)
-        tracks = await get_playlist(
-            mix_url, limit=15, max_duration=settings.max_duration
-        )
+        tracks = await get_playlist(mix_url, limit=15, max_duration=settings.max_duration)
         if tracks:
             return tracks, candidate
     return [], None
 
 
 async def process_dir(music_dir: Path, settings: Settings | None = None) -> None:
-    """Process one channel folder if it holds a pending request."""
+    """Обрабатывает одну папку канала, если в ней есть ожидающий запрос."""
     settings = settings or get_settings()
     request_file = music_dir / settings.request_filename
     playlist_file = music_dir / settings.playlist_filename
@@ -83,8 +79,8 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
         tracks, used_query = await _search_tracks(query, settings)
 
         if not tracks:
-            # Prefix must stay recognisable as an error manifest by front-ends
-            # that scan for "НЕ НАЙДЕНО"/"🚫" instead of a track list.
+            # Префикс должен оставаться распознаваемым как манифест ошибки для
+            # фронтендов, которые ищут "НЕ НАЙДЕНО"/"🚫" вместо списка треков.
             playlist_file.write_text(
                 f"🚫 НЕ НАЙДЕНО\n\n"
                 f"По запросу «{query}» ничего не найдено, "
@@ -97,9 +93,7 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
             return
 
         if len(tracks) >= settings.select_count:
-            selected = [tracks[0]] + random.sample(
-                tracks[1:], settings.select_count - 1
-            )
+            selected = [tracks[0]] + random.sample(tracks[1:], settings.select_count - 1)
         else:
             selected = tracks
 

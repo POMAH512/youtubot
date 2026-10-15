@@ -1,4 +1,4 @@
-"""One-shot CLI: search YouTube and download N tracks as Opus."""
+"""Одноразовый CLI: ищет на YouTube и скачивает N треков в Opus."""
 
 from __future__ import annotations
 

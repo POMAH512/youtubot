@@ -1,7 +1,7 @@
-"""Download layer: yt-dlp downloads audio, ffmpeg remuxes to Opus/ogg.
+"""Слой загрузки: yt-dlp скачивает аудио, ffmpeg переупаковывает в Opus/ogg.
 
-Also exposes the YouTube bot-check cooldown and a small ffprobe metadata helper
-used by the Telegram adapter.
+Также предоставляет кулдаун против bot-check YouTube и небольшой хелпер
+метаданных ffprobe, используемый адаптером Telegram.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ _BOT_MARKERS = (
     "confirm you're not a bot",
 )
 _AUDIO_EXTS = (".opus", ".ogg", ".webm", ".m4a")
-#: yt-dlp player clients tried in order (anti-bot workaround).
+#: Клиенты плеера yt-dlp, перебираемые по порядку (обход anti-bot).
 _CLIENTS = ("mweb,default", "android_vr,web_embedded,default")
 
 
@@ -37,10 +37,10 @@ def _ytdlp_prefix() -> list[str]:
 
 
 def _ffmpeg_args(settings: Settings) -> list[str]:
-    """Pass --ffmpeg-location only when we have an explicit/bundled binary.
+    """Передаём --ffmpeg-location, только если есть явный/встроенный бинарник.
 
-    yt-dlp treats this value as a *path*, so a bare ``ffmpeg`` name is wrong;
-    without it yt-dlp resolves ffmpeg/ffprobe from PATH.
+    yt-dlp трактует это значение как *путь*, поэтому голое имя ``ffmpeg``
+    неверно; без него yt-dlp ищет ffmpeg/ffprobe в PATH.
     """
     if settings.ffmpeg_location:
         return ["--ffmpeg-location", settings.ffmpeg_location]
@@ -55,10 +55,7 @@ def _bot_blocked(stderr_text: str) -> bool:
 def cooldown_active(settings: Settings) -> bool:
     flag = settings.botblock_flag
     try:
-        return (
-            flag.exists()
-            and (time.time() - flag.stat().st_mtime) < settings.botblock_cooldown
-        )
+        return flag.exists() and (time.time() - flag.stat().st_mtime) < settings.botblock_cooldown
     except OSError:
         return False
 
@@ -74,7 +71,7 @@ def clear_bot_block(settings: Settings) -> None:
 
 
 def get_metadata(file_path: str | Path, settings: Settings | None = None) -> dict:
-    """Return ffprobe JSON for an audio file (empty dict on failure)."""
+    """Возвращает ffprobe JSON для аудиофайла (пустой dict при ошибке)."""
     settings = settings or get_settings()
     cmd = [
         settings.ffprobe_path,
@@ -97,7 +94,7 @@ def get_metadata(file_path: str | Path, settings: Settings | None = None) -> dic
 async def download_thumbnail(
     track_url: str, output_path: str | Path, settings: Settings | None = None
 ) -> str | None:
-    """Download a video thumbnail as jpg (fallback when audio has no cover)."""
+    """Скачивает миниатюру видео как jpg (запасной вариант, если нет обложки)."""
     settings = settings or get_settings()
     cmd = _ytdlp_prefix() + [
         "--skip-download",
@@ -142,7 +139,7 @@ async def download_thumbnail(
 async def download_and_convert(
     dest_dir: str | Path, track_url: str, settings: Settings | None = None
 ) -> str | None:
-    """Download a track as Opus/ogg into ``dest_dir``; return the file path."""
+    """Скачивает трек как Opus/ogg в ``dest_dir``; возвращает путь к файлу."""
     settings = settings or get_settings()
     if cooldown_active(settings):
         log.info("skip %s: bot-check cooldown active", track_url)
@@ -247,15 +244,13 @@ async def download_and_convert(
 def _extract_audio_path(stdout: bytes, dest: Path, since: float | None = None) -> str | None:
     raw = stdout.decode("utf-8", errors="replace").strip()
     candidates = [
-        line.strip()
-        for line in raw.splitlines()
-        if line.strip().lower().endswith(_AUDIO_EXTS)
+        line.strip() for line in raw.splitlines() if line.strip().lower().endswith(_AUDIO_EXTS)
     ]
     file_path = candidates[-1] if candidates else (raw.splitlines() or [""])[-1].strip()
 
     if not file_path or not Path(file_path).exists():
-        # Fallback: freshest audio file in the destination folder, but only one
-        # written during this download (so we never pick up a pre-existing file).
+        # Запасной вариант: самый свежий аудиофайл в папке назначения, но только
+        # записанный в ходе этой загрузки (чтобы не взять существовавший ранее).
         cutoff = (since - 2) if since is not None else 0.0
         found = sorted(
             (
