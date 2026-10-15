@@ -1,8 +1,8 @@
-"""Title normalisation and "known track" matching.
+"""Нормализация названий и сопоставление «известных треков».
 
-``known.txt`` in a music folder lists tracks already present in the local
-library. Titles from YouTube are noisy ("(Official Video)", "премьера 2025",
-"LIVE", …), so we normalise before comparing.
+``known.txt`` в музыкальной папке перечисляет треки, уже присутствующие в
+локальной библиотеке. Названия с YouTube зашумлены ("(Official Video)",
+"премьера 2025", "LIVE", …), поэтому перед сравнением мы их нормализуем.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ _BRACKET_RE = re.compile(r"[\(\[\{][^\)\]\}]*[\)\]\}]")
 _NON_WORD_RE = re.compile(r"[^\w\s]+", re.UNICODE)
 _SPACES_RE = re.compile(r"\s+")
 
-#: Noise stems coming from YouTube titles (prefix match).
+#: Шумовые основы из названий YouTube (совпадение по префиксу).
 _NOISE_STEMS = (
     "клип",
     "премьер",
@@ -63,7 +63,7 @@ def _strip_noise_tokens(text: str) -> str:
 
 
 def normalize_title(title: str) -> str:
-    """Lower-case, drop bracketed noise, years and noise words; keep words."""
+    """Приводит к нижнему регистру, убирает шум в скобках, годы и шумовые слова."""
     text = (title or "").lower()
     text = _BRACKET_RE.sub(" ", text)
     for sep in ("•", "@"):
@@ -74,15 +74,13 @@ def normalize_title(title: str) -> str:
     return _SPACES_RE.sub(" ", text).strip()
 
 
-def load_known_titles(
-    music_dir: str | Path, known_filename: str = "known.txt"
-) -> set[str]:
-    """Read ``known.txt`` from ``music_dir`` as a set of normalised titles."""
+def load_known_titles(music_dir: str | Path, known_filename: str = "known.txt") -> set[str]:
+    """Читает ``known.txt`` из ``music_dir`` как множество нормализованных названий."""
     known_file = Path(music_dir) / known_filename
     try:
         with open(known_file, encoding="utf-8") as fh:
-            # Skip entries whose normalised form is empty: an empty candidate would
-            # make ``"" in n`` true for every title and poison the dedup set.
+            # Пропускаем записи с пустой нормализованной формой: пустой кандидат
+            # сделал бы ``"" in n`` истинным для любого названия и испортил набор.
             return {n for line in fh if (n := normalize_title(line))}
     except FileNotFoundError:
         return set()
@@ -92,7 +90,7 @@ def load_known_titles(
 
 
 def is_known(title: str, known: set[str]) -> bool:
-    """Exact match or substring match (handles "… (LIVE …)" style variants)."""
+    """Точное совпадение или вхождение (ловит варианты вида "… (LIVE …)")."""
     normalised = normalize_title(title)
     if not normalised:
         return False
@@ -106,6 +104,6 @@ def is_known(title: str, known: set[str]) -> bool:
 
 
 def format_manifest(titles: list[str]) -> str:
-    """Build the per-folder wave manifest (one cleaned title per line)."""
+    """Строит манифест волны для одной папки (одно очищенное название на строку)."""
     lines = (title.replace("*", "").replace("_", " ").strip() for title in titles)
     return "\n".join(lines) + "\n"

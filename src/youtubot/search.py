@@ -1,4 +1,4 @@
-"""YouTube search and playlist extraction (via yt-dlp)."""
+"""Поиск на YouTube и извлечение плейлиста (через yt-dlp)."""
 
 from __future__ import annotations
 
@@ -16,10 +16,11 @@ __all__ = ["get_playlist", "get_track_info", "get_youtube_mix_playlist"]
 
 
 async def get_track_info(query: str) -> tuple[str | None, str | None]:
-    """Return ``(video_url, title)`` for the best match, or ``(None, None)``.
+    """Возвращает ``(video_url, title)`` для лучшего совпадения или ``(None, None)``.
 
-    Searches several candidates and skips channels/playlists so that queries
-    whose top hit is not a video (e.g. an artist/channel name) still resolve.
+    Перебирает несколько кандидатов и пропускает каналы/плейлисты, чтобы
+    запросы, у которых лучший результат не видео (например, имя исполнителя
+    или канала), всё же разрешались.
     """
 
     def _run() -> tuple[str | None, str | None]:
@@ -45,10 +46,8 @@ def _entries(info: Any) -> list[dict]:
     return [entry for entry in entries if entry]
 
 
-async def get_playlist(
-    mix_url: str, limit: int = 30, max_duration: int = 420
-) -> list[dict]:
-    """Return up to ``limit`` tracks from a mix, skipping long entries."""
+async def get_playlist(mix_url: str, limit: int = 30, max_duration: int = 420) -> list[dict]:
+    """Возвращает до ``limit`` треков из микса, пропуская длинные записи."""
 
     def _run() -> list[dict]:
         tracks: list[dict] = []

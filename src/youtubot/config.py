@@ -1,7 +1,7 @@
-"""Configuration.
+"""Конфигурация.
 
-Everything is read from the environment with sensible defaults, so the same code
-runs on the Linux server, inside Docker and locally on Windows.
+Всё читается из окружения с разумными значениями по умолчанию, поэтому один и
+тот же код работает на Linux-сервере, в Docker и локально на Windows.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ PROJECT_ROOT = PACKAGE_DIR.parent.parent
 
 
 def _load_dotenv() -> None:
-    """Minimal ``.env`` loader (no dependency): set defaults for unset keys."""
+    """Минимальный загрузчик ``.env`` (без зависимостей): дефолты для незаданных ключей."""
     for path in (Path.cwd() / ".env", PROJECT_ROOT / ".env"):
         if not path.is_file():
             continue
@@ -39,13 +39,13 @@ _load_dotenv()
 
 
 def _env(name: str, default: str = "") -> str:
-    """Environment value, or ``default`` when unset/empty. Never ``None``."""
+    """Значение из окружения или ``default``, если не задано/пусто. Никогда ``None``."""
     value = os.environ.get(name)
     return value if value not in (None, "") else default
 
 
 def _env_opt(name: str) -> str | None:
-    """Environment value, or ``None`` when unset/empty."""
+    """Значение из окружения или ``None``, если не задано/пусто."""
     value = os.environ.get(name)
     return value if value not in (None, "") else None
 
@@ -61,7 +61,7 @@ def _env_int(name: str, default: int) -> int:
 
 
 def _env_list(name: str, default: tuple[str, ...]) -> list[str]:
-    """Split an ``os.pathsep``-separated environment list value."""
+    """Разбирает значение-список из окружения, разделённое ``os.pathsep``."""
     raw = _env_opt(name)
     if raw is None:
         return list(default)
@@ -69,7 +69,7 @@ def _env_list(name: str, default: tuple[str, ...]) -> list[str]:
 
 
 def _resolve_tool(env_name: str, bundled_name: str) -> str | None:
-    """Explicit override, else a bundled binary, else ``None`` (use PATH)."""
+    """Явное переопределение, иначе встроенный бинарник, иначе ``None`` (использовать PATH)."""
     explicit = _env_opt(env_name)
     if explicit:
         return explicit
@@ -104,38 +104,26 @@ class Settings:
 
     @property
     def excluded_files(self) -> frozenset[str]:
-        return frozenset(
-            {self.request_filename, self.playlist_filename, self.known_filename}
-        )
+        return frozenset({self.request_filename, self.playlist_filename, self.known_filename})
 
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    downloads = Path(
-        _env("YOUTUBOT_DOWNLOADS_DIR", str(PROJECT_ROOT / "downloads"))
-    ).expanduser()
+    downloads = Path(_env("YOUTUBOT_DOWNLOADS_DIR", str(PROJECT_ROOT / "downloads"))).expanduser()
 
     default_dirs = (str(downloads / "pi"), str(downloads / "pi-browser"))
-    music_dirs = tuple(
-        Path(p).expanduser() for p in _env_list("YOUTUBOT_MUSIC_DIRS", default_dirs)
-    )
+    music_dirs = tuple(Path(p).expanduser() for p in _env_list("YOUTUBOT_MUSIC_DIRS", default_dirs))
 
-    web_root = Path(
-        _env("YOUTUBOT_WEB_CHANNELS_ROOT", str(downloads / "web"))
-    ).expanduser()
+    web_root = Path(_env("YOUTUBOT_WEB_CHANNELS_ROOT", str(downloads / "web"))).expanduser()
 
     return Settings(
         downloads_dir=downloads,
         music_dirs=music_dirs,
         web_channels_root=web_root,
-        cookies_file=Path(
-            _env("YTDLP_COOKIES", str(PROJECT_ROOT / "cookies.txt"))
-        ).expanduser(),
+        cookies_file=Path(_env("YTDLP_COOKIES", str(PROJECT_ROOT / "cookies.txt"))).expanduser(),
         ffmpeg_location=_resolve_tool("YOUTUBOT_FFMPEG", "ffmpeg"),
         ffprobe_path=_resolve_tool("YOUTUBOT_FFPROBE", "ffprobe") or "ffprobe",
-        cache_dir=Path(
-            _env("YOUTUBOT_CACHE_DIR", str(PROJECT_ROOT / ".ytdlp-cache"))
-        ).expanduser(),
+        cache_dir=Path(_env("YOUTUBOT_CACHE_DIR", str(PROJECT_ROOT / ".ytdlp-cache"))).expanduser(),
         botblock_flag=Path(
             _env("YOUTUBOT_BOTBLOCK_FLAG", str(PROJECT_ROOT / ".ytdlp_blocked"))
         ).expanduser(),
