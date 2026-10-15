@@ -16,7 +16,7 @@ from pathlib import Path
 from .config import Settings, get_settings
 from .download import download_and_convert
 from .library import format_manifest, is_known, load_known_titles
-from .search import get_playlist, get_track_info, get_youtube_mix_playlist
+from .search import get_playlist, get_track_candidates, get_youtube_mix_playlist
 
 log = logging.getLogger(__name__)
 
@@ -38,15 +38,20 @@ def _iter_dirs(settings: Settings) -> list[Path]:
 
 
 async def _search_tracks(query: str, settings: Settings) -> tuple[list[dict], str | None]:
-    """Пробует запрос, затем каждый запасной; возвращает (треки, сработавший_запрос)."""
+    """Пробует запрос, затем каждый запасной; возвращает (треки, сработавший_запрос).
+
+    Для каждого запроса перебирает кандидатов из ``ytsearch5`` (первый может
+    оказаться немузыкальным видео с пустым миксом), переходя к следующему, пока
+    микс не даст треки.
+    """
     for candidate in (query, *settings.fallback_queries):
-        url, title = await get_track_info(candidate)
-        if not url or not title:
-            continue
-        mix_url = get_youtube_mix_playlist(url)
-        tracks = await get_playlist(mix_url, limit=15, max_duration=settings.max_duration)
-        if tracks:
-            return tracks, candidate
+        for track_url, track_title in await get_track_candidates(candidate):
+            if not track_url or not track_title:
+                continue
+            mix_url = get_youtube_mix_playlist(track_url)
+            tracks = await get_playlist(mix_url, limit=15, max_duration=settings.max_duration)
+            if tracks:
+                return tracks, candidate
     return [], None
 
 

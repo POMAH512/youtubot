@@ -174,15 +174,15 @@ async def test_process_dir_stale_removal_oserror_is_ignored(make_settings, monke
 async def test_search_tracks_skips_empty_playlist_then_fallback(make_settings, monkeypatch):
     settings = make_settings(fallback_queries=("second",))
 
-    async def fake_info(query):
-        return f"url:{query}", f"title:{query}"
+    async def fake_candidates(query):
+        return [(f"url:{query}", f"title:{query}")]
 
     async def fake_playlist(url, limit=30, max_duration=420):
         if url.endswith("primary"):
             return []
         return [{"title": "T", "url": "u"}]
 
-    monkeypatch.setattr(worker, "get_track_info", fake_info)
+    monkeypatch.setattr(worker, "get_track_candidates", fake_candidates)
     monkeypatch.setattr(worker, "get_playlist", fake_playlist)
     monkeypatch.setattr(worker, "get_youtube_mix_playlist", lambda url: url)
 
@@ -190,6 +190,50 @@ async def test_search_tracks_skips_empty_playlist_then_fallback(make_settings, m
 
     assert used == "second"
     assert tracks == [{"title": "T", "url": "u"}]
+
+
+async def test_search_tracks_tries_next_candidate_on_empty_mix(make_settings, monkeypatch):
+    settings = make_settings(fallback_queries=())
+
+    async def fake_candidates(query):
+        return [("url:first", "First"), ("url:second", "Second")]
+
+    async def fake_playlist(url, limit=30, max_duration=420):
+        if url == "url:first":
+            return []
+        return [{"title": "T", "url": "u"}]
+
+    monkeypatch.setattr(worker, "get_track_candidates", fake_candidates)
+    monkeypatch.setattr(worker, "get_playlist", fake_playlist)
+    monkeypatch.setattr(worker, "get_youtube_mix_playlist", lambda url: url)
+
+    tracks, used = await worker._search_tracks("primary", settings)
+
+    # Same query, but the second candidate's Mix produced tracks.
+    assert used == "primary"
+    assert tracks == [{"title": "T", "url": "u"}]
+
+
+async def test_search_tracks_skips_candidate_without_title(make_settings, monkeypatch):
+    settings = make_settings(fallback_queries=())
+    seen_urls: list[str] = []
+
+    async def fake_candidates(query):
+        return [("url:no-title", None), ("url:ok", "Ok")]
+
+    async def fake_playlist(url, limit=30, max_duration=420):
+        seen_urls.append(url)
+        return [{"title": "T", "url": "u"}]
+
+    monkeypatch.setattr(worker, "get_track_candidates", fake_candidates)
+    monkeypatch.setattr(worker, "get_playlist", fake_playlist)
+    monkeypatch.setattr(worker, "get_youtube_mix_playlist", lambda url: url)
+
+    tracks, used = await worker._search_tracks("primary", settings)
+
+    assert tracks == [{"title": "T", "url": "u"}]
+    # The title-less candidate is skipped before building its mix.
+    assert seen_urls == ["url:ok"]
 
 
 async def test_process_dir_swallows_unexpected_error(make_settings, monkeypatch, tmp_path):

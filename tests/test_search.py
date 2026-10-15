@@ -211,3 +211,55 @@ async def test_get_track_info_error_returns_none(monkeypatch):
 async def test_get_track_info_empty_entries(monkeypatch):
     _install(monkeypatch, [{"entries": []}])
     assert await search.get_track_info("query") == (None, None)
+
+
+# --------------------------------------------------------------------------- #
+# get_track_candidates
+# --------------------------------------------------------------------------- #
+
+
+async def test_get_track_candidates_returns_videos_in_order(monkeypatch):
+    responses = [
+        {
+            "entries": [
+                {
+                    "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+                    "url": "https://www.youtube.com/channel/UC",
+                    "title": "Artist",
+                },
+                _entry("dQw4w9WgXcQ", "Song A", 100),
+                {"id": "UCA", "title": "Short id"},
+                _entry("aaaaaaaaaaa", "Song B", 120),
+                _entry("bbbbbbbbbbb", "Song C", 140),
+            ]
+        }
+    ]
+    calls = _install(monkeypatch, responses)
+
+    candidates = await search.get_track_candidates("query", limit=2)
+
+    assert candidates == [
+        ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Song A"),
+        ("https://www.youtube.com/watch?v=aaaaaaaaaaa", "Song B"),
+    ]
+    assert calls[0]["extract_flat"] is True
+    assert calls[0]["noplaylist"] is True
+    assert calls[1] == {"url": "ytsearch5:query", "download": False}
+
+
+async def test_get_track_candidates_default_limit(monkeypatch):
+    entries = [_entry(f"v{i:010d}", f"T{i}", 60) for i in range(5)]
+    _install(monkeypatch, [{"entries": entries}])
+
+    candidates = await search.get_track_candidates("query")
+    assert len(candidates) == 3
+
+
+async def test_get_track_candidates_error_returns_empty(monkeypatch):
+    _install(monkeypatch, [RuntimeError("boom")])
+    assert await search.get_track_candidates("query") == []
+
+
+async def test_get_track_candidates_empty_entries(monkeypatch):
+    _install(monkeypatch, [{"entries": []}])
+    assert await search.get_track_candidates("query") == []

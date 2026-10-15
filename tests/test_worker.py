@@ -176,17 +176,17 @@ async def test_search_tracks_uses_fallback(make_settings, monkeypatch):
     settings = make_settings(fallback_queries=("fallback",))
     calls: list[tuple] = []
 
-    async def fake_info(query):
-        calls.append(("info", query))
+    async def fake_candidates(query):
+        calls.append(("candidates", query))
         if query == "fallback":
-            return "https://youtu.be/vid", "T"
-        return None, None
+            return [("https://youtu.be/vid", "T")]
+        return []
 
     async def fake_playlist(url, limit=30, max_duration=420):
         calls.append(("playlist", url, limit, max_duration))
         return [{"title": "T", "url": "u"}]
 
-    monkeypatch.setattr(worker, "get_track_info", fake_info)
+    monkeypatch.setattr(worker, "get_track_candidates", fake_candidates)
     monkeypatch.setattr(worker, "get_playlist", fake_playlist)
     monkeypatch.setattr(worker, "get_youtube_mix_playlist", lambda url: f"mix:{url}")
 
@@ -194,17 +194,17 @@ async def test_search_tracks_uses_fallback(make_settings, monkeypatch):
 
     assert used == "fallback"
     assert tracks == [{"title": "T", "url": "u"}]
-    assert calls[0] == ("info", "primary")
+    assert calls[0] == ("candidates", "primary")
     assert ("playlist", "mix:https://youtu.be/vid", 15, settings.max_duration) in calls
 
 
 async def test_search_tracks_returns_empty_when_nothing_works(make_settings, monkeypatch):
     settings = make_settings(fallback_queries=())
 
-    async def fake_info(query):
-        return None, None
+    async def fake_candidates(query):
+        return []
 
-    monkeypatch.setattr(worker, "get_track_info", fake_info)
+    monkeypatch.setattr(worker, "get_track_candidates", fake_candidates)
 
     tracks, used = await worker._search_tracks("primary", settings)
     assert tracks == []

@@ -1,4 +1,4 @@
-from youtubot.urls import get_youtube_mix_playlist, pick_video
+from youtubot.urls import get_youtube_mix_playlist, pick_video, video_candidates
 
 
 def test_mix_from_watch_url():
@@ -59,3 +59,32 @@ def test_pick_video_none():
 def test_pick_video_skips_falsy_and_idless_entries():
     entries = [None, {}, {"title": "no id"}, {"id": "dQw4w9WgXcQ", "title": "Song"}]
     assert pick_video(entries) == ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Song")
+
+
+def test_video_candidates_keeps_all_real_videos_in_order():
+    entries = [
+        None,
+        {},
+        {"title": "no id"},
+        {
+            "id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+            "url": "https://www.youtube.com/channel/UC",
+            "title": "Artist",
+        },
+        {
+            "id": "dQw4w9WgXcQ",
+            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "title": "A",
+        },
+        {"id": "aaaaaaaaaaa", "title": "B"},  # url built from the id
+        {"id": "short", "title": "C"},  # not 11 chars -> skipped
+    ]
+    assert video_candidates(entries) == [
+        ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "A"),
+        ("https://www.youtube.com/watch?v=aaaaaaaaaaa", "B"),
+    ]
+
+
+def test_video_candidates_empty():
+    assert video_candidates([]) == []
+    assert video_candidates(None) == []
