@@ -15,13 +15,14 @@ def get_youtube_mix_playlist(track_url: str) -> str:
     return f"https://www.youtube.com/watch?v={video_id}&list=RD{video_id}"
 
 
-def pick_video(entries: Any) -> tuple[str | None, str | None]:
-    """Возвращает ``(url, title)`` первой записи, которая является реальным видео.
+def video_candidates(entries: Any) -> list[tuple[str, str]]:
+    """Return ``(url, title)`` for every entry that is an actual video, in order.
 
-    ``ytsearch`` может вернуть канал или плейлист как лучший результат; из них
-    нельзя сделать Mix, поэтому пропускаем их (у каналов id из 24 символов,
-    начинающийся с ``UC``, id видео — 11 символов).
+    ``ytsearch`` can return channels or playlists; those cannot be turned into a
+    Mix, so skip them (channels have 24-char ids starting ``UC``, video ids are
+    11 chars).
     """
+    candidates: list[tuple[str, str]] = []
     for entry in entries or []:
         if not entry:
             continue
@@ -30,5 +31,13 @@ def pick_video(entries: Any) -> tuple[str | None, str | None]:
             continue
         url = entry.get("url") or ""
         if "watch?v=" in url or (len(video_id) == 11 and not video_id.startswith("UC")):
-            return url or f"https://www.youtube.com/watch?v={video_id}", entry.get("title")
-    return None, None
+            candidates.append(
+                (url or f"https://www.youtube.com/watch?v={video_id}", entry.get("title"))
+            )
+    return candidates
+
+
+def pick_video(entries: Any) -> tuple[str | None, str | None]:
+    """Return ``(url, title)`` of the first entry that is an actual video."""
+    candidates = video_candidates(entries)
+    return candidates[0] if candidates else (None, None)
