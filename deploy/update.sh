@@ -12,4 +12,5 @@ echo "[update] $(date -Is) rebuilding youtubot image"
 docker compose build --pull --build-arg "CACHEBUST=$(date +%s)"
 docker compose up -d
 docker image prune -f >/dev/null 2>&1 || true
+docker builder prune -f >/dev/null 2>&1 || true
 echo "[update] $(date -Is) done"

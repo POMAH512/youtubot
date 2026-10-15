@@ -1,0 +1,15 @@
+# logrotate for the youtubot deploy logs.
+# Install (root):  sudo cp deploy/logrotate-youtubot /etc/logrotate.d/youtubot
+#
+# The app itself logs to stdout (Docker), so only the cron redirect logs live on
+# disk; rotate them to keep /home bounded.
+/home/Roman/youtubot/update.log
+/home/Roman/youtubot/disk-guard.log {
+    weekly
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}
