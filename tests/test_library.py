@@ -37,3 +37,17 @@ def test_load_known_titles_skips_empty_normalized(tmp_path):
 
 def test_format_manifest():
     assert format_manifest(["A*B", "C_D", "  E  "]) == "AB\nC D\nE\n"
+
+
+def test_normalize_drops_exact_noise_and_year_words():
+    assert normalize_title("Кино 4k hd года") == "кино"
+
+
+def test_normalize_drops_noise_stem_prefixes():
+    assert normalize_title("Кино клипмейкер") == "кино"
+
+
+def test_load_known_titles_unreadable_returns_empty(tmp_path):
+    # known.txt is a directory: open() raises OSError (not FileNotFoundError).
+    (tmp_path / "known.txt").mkdir()
+    assert load_known_titles(tmp_path) == set()
