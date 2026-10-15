@@ -1,1 +1,1 @@
-"""Thin front-end adapters around the core."""
+"""Тонкие фронтенд-адаптеры вокруг ядра."""

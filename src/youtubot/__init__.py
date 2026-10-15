@@ -1,3 +1,3 @@
-"""youtubot — YouTube music search/download core with thin front-ends."""
+"""youtubot — ядро поиска/скачивания музыки с YouTube с тонкими фронтендами."""
 
 __version__ = "0.1.0"

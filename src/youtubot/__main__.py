@@ -1,4 +1,4 @@
-"""Allow ``python -m youtubot "<query>"``."""
+"""Запуск ``python -m youtubot "<query>"``."""
 
 from __future__ import annotations
 

@@ -1,8 +1,9 @@
-"""Telegram bot adapter.
+"""Адаптер Telegram-бота.
 
-Thin layer over the core: a user sends a query, the bot searches YouTube,
-offers a choice of how many tracks to send (inline buttons) and delivers them as
-Opus audio with covers. Per-user queues keep parallel users isolated.
+Тонкий слой над ядром: пользователь отправляет запрос, бот ищет на YouTube,
+предлагает выбрать, сколько треков отправить (inline-кнопки), и доставляет их
+как аудио Opus с обложками. Очереди на каждого пользователя изолируют
+параллельных пользователей.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ _settings = get_settings()
 _DOWNLOADS_DIR = _settings.downloads_dir
 _COVER_PLACEHOLDER = PROJECT_ROOT / "cover.jpg"
 
-#: user_id -> list of pending request coroutines
+#: user_id -> список корутин ожидающих запросов
 user_queues: dict[int, list] = {}
 
 _CLEAN_TITLE_RE = re.compile(
@@ -49,7 +50,7 @@ _CLEAN_TITLE_RE = re.compile(
 
 
 def _find_cover(audio_path: Path) -> Path | None:
-    """yt-dlp writes the cover next to the audio with a shared basename."""
+    """yt-dlp пишет обложку рядом с аудио с тем же базовым именем."""
     parent = audio_path.parent
     stem = audio_path.stem
     for ext in (".jpg", ".webp", ".png"):
@@ -62,7 +63,7 @@ def _find_cover(audio_path: Path) -> Path | None:
 async def safe_send_audio(
     context: ContextTypes.DEFAULT_TYPE, chat_id: int, file_path: Path
 ) -> bool:
-    """Send an audio file with title/performer/duration and a cover."""
+    """Отправляет аудиофайл с названием/исполнителем/длительностью и обложкой."""
     try:
         metadata = await asyncio.to_thread(get_metadata, file_path)
         title = file_path.stem[:64]
@@ -119,8 +120,11 @@ def _add_to_queue(user_id: int, coro, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def _send_tracks(
-    user_id: int, chat_id: int, context: ContextTypes.DEFAULT_TYPE,
-    tracks: list[dict], num_tracks: int,
+    user_id: int,
+    chat_id: int,
+    context: ContextTypes.DEFAULT_TYPE,
+    tracks: list[dict],
+    num_tracks: int,
 ) -> None:
     user_dir = _DOWNLOADS_DIR / f"{user_id}_{int(time.time())}"
     user_dir.mkdir(parents=True, exist_ok=True)
@@ -161,9 +165,7 @@ async def _button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         await query.edit_message_text("🔄 Ваш запрос добавлен в очередь...")
         _add_to_queue(
             query.from_user.id,
-            _send_tracks(
-                query.from_user.id, query.message.chat_id, context, tracks, num_tracks
-            ),
+            _send_tracks(query.from_user.id, query.message.chat_id, context, tracks, num_tracks),
             context,
         )
     except Exception as exc:  # noqa: BLE001
