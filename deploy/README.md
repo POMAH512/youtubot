@@ -56,9 +56,20 @@ sudo sh /home/Roman/youtubot/deploy/root-setup-logs.sh   # fail2ban + daily size
 
 Unban a mistaken ban: `fail2ban-client set sshd unbanip <IP>`.
 
-Optional hardening (only if key access works for **all** users): in
-`/etc/ssh/sshd_config` set `PermitRootLogin prohibit-password` and
-`PasswordAuthentication no`, then `systemctl restart ssh`.
+### SSH hardening (applied)
+
+`deploy/sshd-hardening.conf` sets `PermitRootLogin prohibit-password` — root logs
+in by **key only**, while normal users keep password login (so day-to-day access
+from any machine is unchanged). Install as root:
+
+```bash
+install -m 644 deploy/sshd-hardening.conf /etc/ssh/sshd_config.d/99-hardening.conf
+sshd -t && systemctl reload ssh
+```
+
+To get a root shell afterwards: log in as a normal user and `su -` (the root
+password still works over `su`), or add your own key to
+`/root/.ssh/authorized_keys`.
 
 ### Routine checks
 
