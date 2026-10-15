@@ -54,3 +54,8 @@ def test_pick_video_builds_url_from_video_id():
 def test_pick_video_none():
     assert pick_video([]) == (None, None)
     assert pick_video([{"id": "UCA_jfhUc3VTeMX021QEhBAQ"}]) == (None, None)
+
+
+def test_pick_video_skips_falsy_and_idless_entries():
+    entries = [None, {}, {"title": "no id"}, {"id": "dQw4w9WgXcQ", "title": "Song"}]
+    assert pick_video(entries) == ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Song")
