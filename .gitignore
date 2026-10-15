@@ -19,6 +19,8 @@ __pycache__/
 .ruff_cache/
 .ytdlp-cache/
 .ytdlp_blocked
+.coverage
+htmlcov/
 
 # ---- local-only notes (contain server host/IP; never publish) ----
 <notes-file>
