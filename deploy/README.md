@@ -25,7 +25,7 @@ This box is small (10 GB root). Left alone, four things creep up:
 | Source | Why it grows | Bound |
 |--------|--------------|-------|
 | **systemd journal** (`/var/log/journal`) | `journald.conf` has no size cap → unbounded | **root**: `SystemMaxUse` (below) |
-| **`/var/log/auth.log`** | SSH brute-force attempts (bots guess passwords) | **root**: sshd hardening + logrotate |
+| **`/var/log/auth.log`** | SSH brute-force attempts (bots guess passwords) | **root**: fail2ban (longer bans + recidive) + daily, size-capped rotation |
 | **Docker images / build cache** | every weekly rebuild adds layers | `deploy/update.sh` + `deploy/disk-guard.sh` prune |
 | **`downloads/`** | waves accumulate in idle channels | `deploy/disk-guard.sh` TTL (default 30 d) |
 
@@ -34,30 +34,31 @@ first two need a one-time **root** setup.
 
 ### One-time root setup
 
+Two idempotent scripts (run once as root):
+
 ```bash
-# 1) Cap the journal (biggest single win).
-mkdir -p /etc/systemd/journald.conf.d
-cat >/etc/systemd/journald.conf.d/size.conf <<'EOF'
-[Journal]
-SystemMaxUse=200M
-SystemKeepFree=500M
-MaxRetentionSec=2week
-EOF
-systemctl restart systemd-journald
-journalctl --vacuum-size=200M
-
-# 2) Rotate auth.log/syslog more aggressively (they hit 120–160 MB between weekly runs).
-#    In /etc/logrotate.d/rsyslog set:  weekly -> daily,  rotate 4 -> rotate 7, add  maxsize 50M
-
-# 3) Install the app-log rotation.
-cp /home/Roman/youtubot/deploy/logrotate-youtubot /etc/logrotate.d/youtubot
-
-# 4) SSH hardening — the real fix for the auth.log flood.
-#    (Keep key access working first! Then:)
-#      PermitRootLogin prohibit-password
-#      PasswordAuthentication no
-systemctl restart ssh
+sudo sh /home/Roman/youtubot/deploy/root-setup.sh        # cap the journal + app-log rotation
+sudo sh /home/Roman/youtubot/deploy/root-setup-logs.sh   # fail2ban + daily size-capped /var/log rotation
 ```
+
+`root-setup.sh`:
+- writes `/etc/systemd/journald.conf.d/size.conf` (`SystemMaxUse=200M`,
+  `SystemKeepFree=500M`, `MaxRetentionSec=2week`), restarts journald and vacuums it
+  (the single biggest win: the journal was ~1 GB and unbounded);
+- installs `/etc/logrotate.d/youtubot` for the cron redirect logs.
+
+`root-setup-logs.sh` (password login is **kept enabled** — access from many machines):
+- `/etc/fail2ban/jail.d/youtubot.local`: `sshd` `bantime 1h → 1d`, plus a `recidive`
+  jail (repeat offenders banned for a week across all ports);
+- rewrites `/etc/logrotate.d/rsyslog` to `daily` + `rotate 5` + `maxsize 50M`
+  (backup: `/etc/logrotate.d/rsyslog.youtubot.bak`), so `/var/log` cannot blow up again;
+- trims the current oversized `auth.log` / `syslog` / `btmp`.
+
+Unban a mistaken ban: `fail2ban-client set sshd unbanip <IP>`.
+
+Optional hardening (only if key access works for **all** users): in
+`/etc/ssh/sshd_config` set `PermitRootLogin prohibit-password` and
+`PasswordAuthentication no`, then `systemctl restart ssh`.
 
 ### Routine checks
 
