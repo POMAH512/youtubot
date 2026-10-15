@@ -1,0 +1,31 @@
+# ---- secrets ----
+.env
+cookies.txt
+
+# ---- runtime data ----
+downloads/
+*.log
+update.log
+
+# ---- bundled tooling / environments (never commit) ----
+ffmpeg/
+ffprobe
+pyt11/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ytdlp-cache/
+.ytdlp_blocked
+
+# ---- local-only notes (contain server host/IP; never publish) ----
+AGENTS.md
+
+# ---- local archives / scratch ----
+tg_request/
+_incoming/
+*.bak
+*.bak.*
+*.tgz
