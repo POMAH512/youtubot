@@ -15,7 +15,7 @@ docker compose logs -f worker
 Weekly refresh (fresh base + fresh yt-dlp) via cron:
 
 ```bash
-crontab /home/Roman/youtubot/deploy/crontab.example
+crontab /home/user/youtubot/deploy/crontab.example
 ```
 
 ## Disk hygiene — what grows and how it is bounded
@@ -37,8 +37,8 @@ first two need a one-time **root** setup.
 Two idempotent scripts (run once as root):
 
 ```bash
-sudo sh /home/Roman/youtubot/deploy/root-setup.sh        # cap the journal + app-log rotation
-sudo sh /home/Roman/youtubot/deploy/root-setup-logs.sh   # fail2ban + daily size-capped /var/log rotation
+sudo sh /home/user/youtubot/deploy/root-setup.sh        # cap the journal + app-log rotation
+sudo sh /home/user/youtubot/deploy/root-setup-logs.sh   # fail2ban + daily size-capped /var/log rotation
 ```
 
 `root-setup.sh`:
@@ -77,7 +77,7 @@ password still works over `su`), or add your own key to
 df -h /
 docker system df
 journalctl --disk-usage
-du -sh /var/log /home/Roman/youtubot/downloads
+du -sh /var/log /home/user/youtubot/downloads
 ```
 
 ## Crontab (see `deploy/crontab.example`)

@@ -1,5 +1,5 @@
-# Install with: crontab /home/Roman/youtubot/deploy/crontab.example
+# Install with: crontab /home/user/youtubot/deploy/crontab.example
 # Weekly yt-dlp refresh (Mondays 04:00).
-0 4 * * 1 /home/Roman/youtubot/deploy/update.sh >> /home/Roman/youtubot/update.log 2>&1
+0 4 * * 1 /home/user/youtubot/deploy/update.sh >> /home/user/youtubot/update.log 2>&1
 # Daily disk hygiene (03:30): docker prune + stale-media TTL + free-space warning.
-30 3 * * * /home/Roman/youtubot/deploy/disk-guard.sh >> /home/Roman/youtubot/disk-guard.log 2>&1
+30 3 * * * /home/user/youtubot/deploy/disk-guard.sh >> /home/user/youtubot/disk-guard.log 2>&1
