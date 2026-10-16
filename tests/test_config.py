@@ -136,6 +136,7 @@ def test_resolve_tool_finds_bundled(monkeypatch, tmp_path):
 def test_resolve_tool_finds_bundled_exe(monkeypatch, tmp_path):
     monkeypatch.delenv("YOUTUBOT_TEST_TOOL", raising=False)
     monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(config.os, "name", "nt")
     exe = tmp_path / "ffmpeg" / "ffmpeg.exe"
     exe.parent.mkdir(parents=True)
     exe.write_text("bin", encoding="utf-8")
