@@ -45,6 +45,9 @@ git push --force origin main
       `git log -p --all | grep -iE '212\.34\.154\.180|SHA256:9v6og|[0-9]{9,10}:[A-Za-z0-9_-]{35}|Hjvfy'` → пусто.
 
 ## 3. Переключение в public
+- [ ] **Оговорка про GitHub:** после force-push старые объекты какое-то время остаются достижимыми
+      по прямому SHA (до GC). Веток/PR со старым blob уже нет, но для 100% гарантии — пересоздать
+      репозиторий или обратиться в GitHub Support. Оценить, критично ли это для hostkey/IP.
 - [ ] `gh repo edit POMAH512/youtubot --visibility public --accept-visibility-change-consequences`
 - [ ] Проверить на GitHub: description/topics на месте, CI зелёный, badges в README рендерятся.
 - [ ] Прогнать `make lint && make test && make cov` локально (≥80%).
