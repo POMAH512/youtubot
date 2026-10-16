@@ -170,14 +170,14 @@ def test_ensure_ogg_renames_non_ogg(tmp_path):
     assert not f.exists()
 
 
-def test_ensure_ogg_returns_original_on_rename_failure(tmp_path, monkeypatch):
+def test_ensure_ogg_returns_original_on_replace_failure(tmp_path, monkeypatch):
     f = tmp_path / "a.webm"
     f.write_bytes(b"x")
 
     def boom(src, dst):
         raise OSError("denied")
 
-    monkeypatch.setattr(download.os, "rename", boom)
+    monkeypatch.setattr(download.os, "replace", boom)
     assert download._ensure_ogg(str(f)) == str(f)
 
 
