@@ -82,6 +82,9 @@ Worker contract per music folder:
 - `known.txt` — the local library; matching tracks are not re-downloaded.
 - `*.ogg` — downloaded tracks (Opus).
 
+Full protocol spec: [`docs/CONTRACT.md`](docs/CONTRACT.md) (atomic request writes,
+error-manifest format, deletion rules, dedup).
+
 ## Docker
 
 ```bash
