@@ -5,6 +5,7 @@
 [![CI](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml/badge.svg)](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](pyproject.toml)
+[![coverage](https://img.shields.io/badge/coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml)
 
 YouTube music search/download **core** with two thin front-ends:
 
@@ -110,6 +111,11 @@ make fmt       # auto-format
 make test      # pytest
 make cov       # pytest + coverage (80% floor)
 ```
+
+### Conventions
+
+- **Atomic commits**: one logical change per commit.
+- The body explains **why**, not what: a short imperative subject, then the reason.
 
 ## Disclaimer
 

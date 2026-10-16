@@ -5,6 +5,7 @@
 [![CI](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml/badge.svg)](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](pyproject.toml)
+[![coverage](https://img.shields.io/badge/coverage-%E2%89%A580%25-brightgreen.svg)](https://github.com/POMAH512/youtubot/actions/workflows/ci.yml)
 
 Ядро поиска/скачивания музыки с YouTube с двумя тонкими фронтендами:
 
@@ -110,6 +111,11 @@ make fmt       # авто-формат
 make test      # pytest
 make cov       # pytest + покрытие (порог 80%)
 ```
+
+### Соглашения
+
+- Коммиты **атомарные**: одно логическое изменение на коммит.
+- В теле — **почему**, а не «что»: первая строка краткая (императив), ниже — причина.
 
 ## Дисклеймер
 
