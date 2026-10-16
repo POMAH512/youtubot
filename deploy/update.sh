@@ -3,7 +3,7 @@
 #
 # Rebuilds the image with a fresh base and a fresh yt-dlp (the CACHEBUST arg
 # invalidates the pip layer) and recreates the services. Intended to run from
-# cron, e.g.:  0 4 * * 1  /home/Roman/youtubot/deploy/update.sh >> update.log 2>&1
+# cron, e.g.:  0 4 * * 1  /home/user/youtubot/deploy/update.sh >> update.log 2>&1
 set -eu
 
 cd "$(dirname "$0")/.."

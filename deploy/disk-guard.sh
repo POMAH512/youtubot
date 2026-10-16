@@ -13,7 +13,7 @@
 #   YOUTUBOT_DISK_MIN_FREE_PCT   warn below this free percentage    (default 15)
 #
 # Install from cron, e.g.:
-#   30 3 * * * /home/Roman/youtubot/deploy/disk-guard.sh >> /home/Roman/youtubot/disk-guard.log 2>&1
+#   30 3 * * * /home/user/youtubot/deploy/disk-guard.sh >> /home/user/youtubot/disk-guard.log 2>&1
 set -eu
 
 cd "$(dirname "$0")/.."

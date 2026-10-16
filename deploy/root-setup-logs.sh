@@ -1,7 +1,7 @@
 #!/bin/sh
 # ROOT: bound SSH/auth log growth WITHOUT disabling password login.
 #
-#   sudo sh /home/Roman/youtubot/deploy/root-setup-logs.sh
+#   sudo sh /home/user/youtubot/deploy/root-setup-logs.sh
 #
 # 1) Tighten fail2ban: longer bans + a "recidive" jail for repeat offenders.
 # 2) Rotate /var/log daily with a hard size cap so it can never blow up again.

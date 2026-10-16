@@ -1,7 +1,7 @@
 #!/bin/sh
 # One-time ROOT setup for the youtubot VPS: bound the things that grow unbounded.
 #
-#   sudo sh /home/Roman/youtubot/deploy/root-setup.sh
+#   sudo sh /home/user/youtubot/deploy/root-setup.sh
 #
 # Idempotent. Does NOT touch sshd (that can lock you out) — it prints the hint.
 set -eu
