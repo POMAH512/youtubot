@@ -275,7 +275,9 @@ def _ensure_ogg(file_path: str) -> str:
         return file_path
     new_path = file_path.rsplit(".", 1)[0] + ".ogg"
     try:
-        os.rename(file_path, new_path)
+        # os.replace перезаписывает цель атомарно на всех платформах, тогда как
+        # os.rename на Windows падает, если .ogg уже существует.
+        os.replace(file_path, new_path)
     except OSError as exc:
         log.warning("rename to .ogg failed: %s", exc)
         return file_path
