@@ -52,11 +52,11 @@ def _entries(info: Any) -> list[dict]:
 
 
 async def get_track_candidates(query: str, limit: int = 3) -> list[tuple[str, str]]:
-    """Return up to ``limit`` ``(video_url, title)`` candidates for ``query``.
+    """Возвращает до ``limit`` кандидатов ``(video_url, title)`` для ``query``.
 
-    Unlike :func:`get_track_info` (which returns only the top video), this keeps
-    the following real-video hits so callers can fall back to the next one when
-    the first one's Mix is empty.
+    В отличие от :func:`get_track_info` (только верхнее видео), сохраняет и
+    следующие реальные видео, чтобы вызывающий мог перейти к следующему, если
+    у первого пустой Mix.
     """
 
     def _run() -> list[tuple[str, str]]:
