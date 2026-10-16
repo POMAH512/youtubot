@@ -42,7 +42,7 @@ git push --force origin main
 ## 2. Секрет-скан всей истории
 - [ ] `gitleaks detect --source . -v` (или `gitleaks git -v`) — 0 утечек.
 - [ ] Ручная подстраховка:
-      `git log -p --all | grep -iE '212\.34\.154\.180|SHA256:9v6og|[0-9]{9,10}:[A-Za-z0-9_-]{35}|Hjvfy'` → пусто.
+      `git log -p --all | grep -iE '<SERVER_IP>|SHA256:<HOSTKEY>|<BOT_TOKEN_PATTERN>|<PASSWORD_FRAGMENT>'` → пусто.
 
 ## 3. Переключение в public
 - [ ] **Оговорка про GitHub:** после force-push старые объекты какое-то время остаются достижимыми
