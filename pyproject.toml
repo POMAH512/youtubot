@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "youtubot"
 version = "0.1.0"
-description = "YouTube music search/download core with a filesystem worker (radio) and a Telegram bot adapter."
+description = "Ядро поиска и скачивания музыки с YouTube: файловый воркер (радио) и адаптер Telegram-бота."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
