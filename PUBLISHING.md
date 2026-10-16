@@ -8,13 +8,16 @@
 - [ ] Убедиться, что `.env`, `cookies.txt`, `tg_request/`, `_incoming/` **не** в индексе
       (`git ls-files | grep -E '\.env|cookies'` → пусто).
 
-## 1. Вычистить историю от `<notes-file>` ⚠️
-`<notes-file>` содержит IP сервера и hostkey. Он **уже вне рабочего дерева**, но **остаётся в
-истории** — коммит `9c9f5c4` (база `main`). Проверка:
+## 1. История от `<notes-file>` — ✅ уже вычищено
+
+> **Правило: `<notes-file>` никогда не коммитится** (в нём IP/hostkey). Держать в `.gitignore`.
+
+Выполнено: `git-filter-repo --path <notes-file> --invert-paths` (HEAD `5ae2a0d`, 14 коммитов),
+force-push, dependabot-ветки со старым blob удалены. Шаги ниже — для справки/повтора. Проверка:
 
 ```bash
-git log --all --oneline -- <notes-file>          # покажет 9c9f5c4 и d7e2d9a
-git rev-list --all --objects | grep notes    # blob ещё достижим
+git log --all --oneline -- <notes-file>          # пусто
+git rev-list --all --objects | grep notes    # пусто
 ```
 
 Переписать историю (выбрать один способ):
@@ -30,10 +33,10 @@ git push --force origin main
 #      && git branch -M clean main && git push -f origin main
 ```
 
-- [ ] После перезаписи удалить/пересоздать **dependabot-ветки на remote** (они несут старую
-      историю): `dependabot/docker/python-3.14-slim`, `dependabot/github_actions/actions/checkout-7`,
+- [x] dependabot-ветки на remote удалены (они несли старую историю):
+      `dependabot/docker/python-3.14-slim`, `dependabot/github_actions/actions/checkout-7`,
       `dependabot/github_actions/actions/setup-python-7`.
-- [ ] Повторная проверка: `git log --all --oneline -- <notes-file>` → пусто;
+- [x] Повторная проверка: `git log --all --oneline -- <notes-file>` → пусто;
       `git rev-list --all --objects | grep -iE 'notes|<SERVER_IP>'` → пусто.
 
 ## 2. Секрет-скан всей истории
