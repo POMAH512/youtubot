@@ -78,7 +78,10 @@ youtubot-bot
 Worker contract per music folder:
 
 - `request.txt` — input: the search query.
-- `playlist.txt` — output: the generated wave manifest (one title per line).
+- `playlist.txt` — output: the wave manifest — one **real base name** of a
+  downloaded file per line (no extension). Titles are normalised conservatively
+  (`normalize_title`: letters+digits+spaces, bracket groups dropped only when
+  wholly noise); the rule must stay byte-identical with the Pi client.
 - `known.txt` — the local library; matching tracks are not re-downloaded.
 - `*.ogg` — downloaded tracks (Opus).
 

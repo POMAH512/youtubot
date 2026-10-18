@@ -1,4 +1,10 @@
-from youtubot.library import format_manifest, is_known, load_known_titles, normalize_title
+from youtubot.library import (
+    format_manifest,
+    format_manifest_from_files,
+    is_known,
+    load_known_titles,
+    normalize_title,
+)
 
 
 def test_normalize_strips_brackets_punctuation_and_case():
@@ -29,7 +35,8 @@ def test_is_known_ignores_empty_candidate():
 
 
 def test_load_known_titles_skips_empty_normalized(tmp_path):
-    (tmp_path / "known.txt").write_text("@FILATOV\nЗемфира — Хочешь?\n", encoding="utf-8")
+    # "..." normalizes to "" and must be dropped; a real title is kept.
+    (tmp_path / "known.txt").write_text("...\nЗемфира — Хочешь?\n", encoding="utf-8")
     known = load_known_titles(tmp_path)
     assert "" not in known
     assert normalize_title("Земфира — Хочешь?") in known
@@ -37,6 +44,38 @@ def test_load_known_titles_skips_empty_normalized(tmp_path):
 
 def test_format_manifest():
     assert format_manifest(["A*B", "C_D", "  E  "]) == "AB\nC D\nE\n"
+
+
+def test_format_manifest_from_files_keeps_real_names():
+    assert format_manifest_from_files(["Clean_Name_123", "Трек 2"]) == ("Clean_Name_123\nТрек 2\n")
+
+
+def test_normalize_keeps_meaningful_bracket_text():
+    # Not a noise word -> the inner text is kept (brackets removed).
+    assert normalize_title("Песня (Remix)") == "песня remix"
+    # Mixed group: keep the meaningful words, the noise token is stripped later.
+    assert normalize_title("Song (Live at Wembley)") == "song at wembley"
+    assert normalize_title("Song (feat. Guest)") == "song guest"
+
+
+def test_normalize_drops_wholly_noise_brackets():
+    assert normalize_title("Song (Official Video)") == "song"
+    assert normalize_title("Song (Official Audio) [HD]") == "song"
+    assert normalize_title("Song [2019]") == "song"
+    assert normalize_title("Track (3:45)") == "track"
+
+
+def test_normalize_removes_emoji_and_symbols():
+    assert normalize_title("Кино — ❄️ Зима ❄️ (Official)") == "кино зима"
+
+
+def test_normalize_keeps_letters_digits_and_spaces():
+    assert normalize_title("Track_01 - Mix!") == "track 01 mix"
+
+
+def test_normalize_never_empty_for_alphanumeric_input():
+    for raw in ["Official Video", "(Official Video)", "LIVE", "4k", "HD", "@FILATOV"]:
+        assert normalize_title(raw) != ""
 
 
 def test_normalize_drops_exact_noise_and_year_words():

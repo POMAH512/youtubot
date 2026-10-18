@@ -125,15 +125,18 @@ async def test_process_dir_samples_when_more_tracks_than_select(
     monkeypatch.setattr(worker.random, "uniform", lambda a, b: 0.0)
 
     async def fake_download(dest, url, _settings):
-        return None
+        path = Path(dest) / f"{url.rsplit('/', 1)[-1]}.ogg"
+        path.write_bytes(b"x")
+        return str(path)
 
     monkeypatch.setattr(worker, "download_and_convert", fake_download)
 
     await worker.process_dir(music, settings)
 
+    # Keep first track, sample (select_count - 1) more; manifest lists the real
+    # downloaded file base names in download order.
     manifest = (music / "playlist.txt").read_text(encoding="utf-8")
-    # Keep first track, sample (select_count - 1) more.
-    assert manifest == "T0\nT1\n"
+    assert manifest == "v0\nv1\n"
 
 
 async def test_process_dir_stale_removal_oserror_is_ignored(make_settings, monkeypatch, tmp_path):

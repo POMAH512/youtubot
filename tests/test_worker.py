@@ -97,9 +97,43 @@ async def test_known_tracks_are_not_downloaded(make_settings, monkeypatch, tmp_p
     await worker.process_dir(music, settings)
 
     assert downloaded == ["https://youtu.be/bbbbbbbbbbb"]
+    # The manifest lists the REAL downloaded file base name, not the raw titles.
     manifest = (music / "playlist.txt").read_text(encoding="utf-8")
-    assert "Known Song" in manifest
-    assert "Brand New Track" in manifest
+    assert manifest == "bbbbbbbbbbb\n"
+    assert (music / "bbbbbbbbbbb.ogg").exists()
+    assert "Known Song" not in manifest
+
+
+async def test_manifest_lists_real_downloaded_file_names(make_settings, monkeypatch, tmp_path):
+    music = _make_music(tmp_path)
+    (music / "request.txt").write_text("query", encoding="utf-8")
+    settings = _settings(make_settings, music)
+
+    # Raw YouTube title differs from the sanitised file name yt-dlp produces.
+    tracks = [_track("Raw Title (Official Video)", "vid1"), _track("Another", "vid2")]
+
+    async def fake_search(query, _settings):
+        return tracks, query
+
+    monkeypatch.setattr(worker, "_search_tracks", fake_search)
+    monkeypatch.setattr(worker.random, "uniform", lambda a, b: 0.0)
+
+    async def fake_download(dest, url, _settings):
+        name = "Clean_Name_1" if url.endswith("vid1") else "clean name 2"
+        path = Path(dest) / f"{name}.ogg"
+        path.write_bytes(b"x")
+        return str(path)
+
+    monkeypatch.setattr(worker, "download_and_convert", fake_download)
+
+    await worker.process_dir(music, settings)
+
+    manifest = (music / "playlist.txt").read_text(encoding="utf-8")
+    assert manifest == "Clean_Name_1\nclean name 2\n"
+    # Every manifest line must correspond to a file actually on disk.
+    for line in manifest.splitlines():
+        assert (music / f"{line}.ogg").exists()
+    assert not (music / "Raw Title (Official Video).ogg").exists()
 
 
 async def test_all_tracks_known_removes_request(make_settings, monkeypatch, tmp_path):
