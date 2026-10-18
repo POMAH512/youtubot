@@ -49,6 +49,8 @@ pulled in as a dependency and provides the JS signature solving.
 
 ### Configuration (environment)
 
+Where each secret must live and how to obtain it — see [`SECRETS.md`](SECRETS.md).
+
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `TELEGRAM_BOT_TOKEN` | — | Bot token (bot only). Keep in `.env`, never in git. |
