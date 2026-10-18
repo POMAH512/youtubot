@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .config import Settings, get_settings
 from .download import download_and_convert
-from .library import format_manifest, is_known, load_known_titles
+from .library import format_manifest_from_files, is_known, load_known_titles
 from .search import get_playlist, get_track_candidates, get_youtube_mix_playlist
 
 log = logging.getLogger(__name__)
@@ -102,15 +102,6 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
         else:
             selected = tracks
 
-        manifest = format_manifest([t["title"] for t in selected])
-        playlist_file.write_text(manifest, encoding="utf-8")
-        log.info(
-            "wave written: %d tracks (query=%r) [%s]",
-            len(selected),
-            used_query,
-            music_dir,
-        )
-
         known = load_known_titles(music_dir, settings.known_filename)
         to_download = [t for t in selected if not is_known(t.get("title", ""), known)]
         if len(to_download) < len(selected):
@@ -121,12 +112,12 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
             return
 
         music_dir.mkdir(parents=True, exist_ok=True)
-        downloaded: set[str] = set()
+        downloaded: list[str] = []
         for i, track in enumerate(to_download, 1):
             log.info("[%d/%d] downloading: %s", i, len(to_download), track["title"])
             result = await download_and_convert(music_dir, track["url"], settings)
             if result:
-                downloaded.add(Path(result).name)
+                downloaded.append(Path(result).name)
                 log.info("  ok: %s", Path(result).name)
             else:
                 log.warning("  failed: %s", track["title"])
@@ -148,6 +139,19 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
                         log.warning("cannot remove %s: %s", f, exc)
             if removed_names:
                 log.info("removed %d stale file(s): %s", len(removed_names), removed_names)
+
+        # Манифест пишем ПОСЛЕ загрузки: это реальные базовые имена файлов,
+        # которые сейчас лежат в папке (yt-dlp санитайзит название, поэтому
+        # сырой заголовок YouTube не годится).
+        manifest_names = [Path(name).stem for name in downloaded if (music_dir / name).is_file()]
+        if manifest_names:
+            playlist_file.write_text(format_manifest_from_files(manifest_names), encoding="utf-8")
+            log.info(
+                "manifest written: %d file(s) (query=%r) [%s]",
+                len(manifest_names),
+                used_query,
+                music_dir,
+            )
 
         if downloaded:
             request_file.unlink(missing_ok=True)
