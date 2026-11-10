@@ -15,7 +15,14 @@ from pathlib import Path
 
 from .config import Settings, get_settings
 from .download import download_and_convert
-from .library import format_manifest_from_files, is_known, load_known_titles
+from .library import (
+    format_manifest_entries,
+    format_manifest_from_files,
+    is_known,
+    is_known_id,
+    known_norm,
+    load_known,
+)
 from .search import get_playlist, get_track_candidates, get_youtube_mix_playlist
 
 log = logging.getLogger(__name__)
@@ -102,26 +109,45 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
         else:
             selected = tracks
 
-        known = load_known_titles(music_dir, settings.known_filename)
-        to_download = [t for t in selected if not is_known(t.get("title", ""), known)]
+        known_ids, known, known_v2 = load_known(music_dir, settings.known_filename)
+        to_download = [
+            t
+            for t in selected
+            if not is_known_id(t.get("id"), known_ids)
+            and not is_known(t.get("title", ""), known)
+        ]
         if len(to_download) < len(selected):
             log.info("%d tracks already in library", len(selected) - len(to_download))
-        if not to_download:
+        if not to_download and not known_v2:
+            # Старый клиент (без #v2) умеет играть только скачанное — нечего
+            # выкладывать. Новому (v2) пишем плейлист целиком и ниже.
             request_file.unlink(missing_ok=True)
             log.info("all tracks present; request removed [%s]", music_dir)
             return
 
         music_dir.mkdir(parents=True, exist_ok=True)
-        downloaded: list[str] = []
+        # (имя файла, video_id, длительность) — для манифеста v2.
+        downloaded: list[tuple[str, str, str]] = []
+        # video_id → имя файла: чтобы в манифесте новые пункты шли со своим
+        # реальным именем, а не с сырым названием YouTube.
+        downloaded_by_id: dict[str, str] = {}
         for i, track in enumerate(to_download, 1):
             log.info("[%d/%d] downloading: %s", i, len(to_download), track["title"])
             result = await download_and_convert(music_dir, track["url"], settings)
             if result:
-                downloaded.append(Path(result).name)
-                log.info("  ok: %s", Path(result).name)
+                name = Path(result).name
+                video_id = str(track.get("id") or "")
+                downloaded.append(
+                    (name, video_id, str(track.get("duration") or ""))
+                )
+                if video_id:
+                    downloaded_by_id[video_id] = name
+                log.info("  ok: %s", name)
             else:
                 log.warning("  failed: %s", track["title"])
             await asyncio.sleep(random.uniform(2, 4))
+
+        downloaded_names = {name for name, _id, _dur in downloaded}
 
         if existing_names:
             removed_names: list[str] = []
@@ -130,7 +156,7 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
                     f.is_file()
                     and f.name in existing_names
                     and f.name not in settings.excluded_files
-                    and f.name not in downloaded
+                    and f.name not in downloaded_names
                 ):
                     try:
                         f.unlink()
@@ -140,16 +166,44 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
             if removed_names:
                 log.info("removed %d stale file(s): %s", len(removed_names), removed_names)
 
-        # Манифест пишем ПОСЛЕ загрузки: это реальные базовые имена файлов,
-        # которые сейчас лежат в папке (yt-dlp санитайзит название, поэтому
-        # сырой заголовок YouTube не годится).
-        manifest_names = [Path(name).stem for name in downloaded if (music_dir / name).is_file()]
-        if manifest_names:
-            playlist_file.write_text(format_manifest_from_files(manifest_names), encoding="utf-8")
+        # Манифест пишем ПОСЛЕ загрузки. v2 — ВСЯ выборка (плейлист до 6) в
+        # порядке выдачи: новые пункты с реальным именем файла (yt-dlp санитайзит
+        # название), уже имеющиеся — с YouTube-названием и ПОДСКАЗКОЙ (4-е поле:
+        # норма локального файла из known.txt) — клиент сыграет их с диска.
+        # Legacy-клиенту (без #v2) по-прежнему только скачанные имена.
+        manifest_entries: list[tuple] = []
+        if known_v2:
+            for track in selected:
+                video_id = str(track.get("id") or "").strip()
+                duration = str(track.get("duration") or "").strip()
+                title = str(track.get("title") or "").strip()
+                name = downloaded_by_id.get(video_id)
+                if name and (music_dir / name).is_file():
+                    manifest_entries.append((Path(name).stem, video_id, duration))
+                    continue
+                hint = known_norm(title, video_id, known_ids, known)
+                if hint:
+                    manifest_entries.append((title, video_id, duration, hint))
+        else:
+            manifest_entries = [
+                (Path(name).stem, video_id, duration)
+                for name, video_id, duration in downloaded
+                if (music_dir / name).is_file()
+            ]
+        if manifest_entries:
+            text = (
+                format_manifest_entries(manifest_entries)
+                if known_v2
+                else format_manifest_from_files(
+                    [str(entry[0]) for entry in manifest_entries]
+                )
+            )
+            playlist_file.write_text(text, encoding="utf-8")
             log.info(
-                "manifest written: %d file(s) (query=%r) [%s]",
-                len(manifest_names),
+                "manifest written: %d item(s) (query=%r, v2=%s) [%s]",
+                len(manifest_entries),
                 used_query,
+                known_v2,
                 music_dir,
             )
 
@@ -161,8 +215,12 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
                 len(to_download),
                 music_dir,
             )
-        else:
+        elif to_download:
             log.warning("nothing downloaded; keeping request for retry [%s]", music_dir)
+        else:
+            # Всё уже было в библиотеке: плейлист выложен из известных пунктов.
+            request_file.unlink(missing_ok=True)
+            log.info("all tracks present; playlist written [%s]", music_dir)
 
     except Exception:  # noqa: BLE001
         log.exception("process_dir(%s) failed", music_dir)
