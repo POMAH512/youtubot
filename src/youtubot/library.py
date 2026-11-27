@@ -50,6 +50,14 @@ _NOISE_STEMS = (
 _NOISE_EXACT = frozenset({"hd", "hq", "4k", "ft", "re", "rec", "mv"})
 _YEAR_WORDS = frozenset({"год", "года", "году", "годов", "годы", "г", "гг", "лет"})
 
+#: Минимальная длина нормы-подсказки из ``known.txt``: короткие имена вроде «ай»
+#: слишком легко «влезают» в чужие названия — такую подсказку не доверяем
+#: (лучше лишний раз скачать, чем подставить чужой файл).
+_MIN_HINT_LEN = 4
+#: Минимальная длина для нечёткого (подстрочного) сравнения названий. Требуется
+#: И у названия, И у кандидата: иначе «ай» ∈ «трогай» ложно решает «уже есть».
+_MIN_FUZZY_LEN = 10
+
 
 def _matches_noise_word(token: str) -> bool:
     """Токен — шумовое слово из существующих списков (точное/основа/слово-год)."""
@@ -188,16 +196,18 @@ def known_norm(
     """
     if video_id:
         hint = known_ids.get(str(video_id))
-        if hint:
+        if hint and len(hint) >= _MIN_HINT_LEN:
             return hint
     normalised = normalize_title(title)
     if not normalised:
         return ""
     if normalised in known:
         return normalised
-    if len(normalised) >= 10:
+    if len(normalised) >= _MIN_FUZZY_LEN:
         for candidate in known:
-            if candidate and (normalised in candidate or candidate in normalised):
+            if len(candidate) < _MIN_FUZZY_LEN:
+                continue
+            if normalised in candidate or candidate in normalised:
                 return candidate
     return ""
 
@@ -220,9 +230,11 @@ def is_known(title: str, known: set[str]) -> bool:
         return False
     if normalised in known:
         return True
-    if len(normalised) >= 10:
+    if len(normalised) >= _MIN_FUZZY_LEN:
         for candidate in known:
-            if candidate and (normalised in candidate or candidate in normalised):
+            if len(candidate) < _MIN_FUZZY_LEN:
+                continue
+            if normalised in candidate or candidate in normalised:
                 return True
     return False
 

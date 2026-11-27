@@ -2,6 +2,7 @@ from youtubot.library import (
     format_manifest,
     format_manifest_from_files,
     is_known,
+    known_norm,
     load_known_titles,
     normalize_title,
 )
@@ -32,6 +33,24 @@ def test_is_known_exact_and_fuzzy():
 def test_is_known_ignores_empty_candidate():
     # An empty normalized entry must not match every long title ("" in n == True).
     assert not is_known("Совсем другое длинное название", {""})
+
+
+def test_is_known_does_not_fuzzy_match_short_candidate():
+    # «ай» — подстрока слова «трогай», но короткая норма не должна объявлять
+    # длинное название «известным» (иначе сервер не скачивает заказанный трек).
+    assert not is_known("группа БУТЫРКА - Не трогай осень", {"ай"})
+    # Точное совпадение короткой нормы — по-прежнему валидно.
+    assert is_known("АЙ", {"ай"})
+
+
+def test_known_norm_does_not_fuzzy_match_short_candidate():
+    assert known_norm("группа БУТЫРКА - Не трогай осень", None, {}, {"ай"}) == ""
+    assert known_norm("АЙ", None, {}, {"ай"}) == "ай"
+
+
+def test_known_norm_ignores_short_id_hint():
+    # Короткая подсказка из чужого known.txt слишком легко «влезает» в названия.
+    assert known_norm("Совсем другой трек", "VID1", {"VID1": "ай"}, set()) == ""
 
 
 def test_load_known_titles_skips_empty_normalized(tmp_path):
