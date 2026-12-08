@@ -53,7 +53,7 @@ cp .env.example .env            # заполнить TELEGRAM_BOT_TOKEN и т.п
 
 | Переменная | По умолчанию | Значение |
 |------------|--------------|----------|
-| `TELEGRAM_BOT_TOKEN` | — | Токен бота (только для bot). Хранить в `.env`, не в git. |
+| `TELEGRAM_BOT_TOKEN` | — | Токен бота (только для bot). Хранить в `.env`. |
 | `YOUTUBOT_DOWNLOADS_DIR` | `./downloads` | Корень загрузок. |
 | `YOUTUBOT_MUSIC_DIRS` | `./downloads/pi:./downloads/pi-browser` | Папки для поиска `request.txt` (разделитель `os.pathsep`). |
 | `YOUTUBOT_WEB_CHANNELS_ROOT` | `./downloads/web` | Персональные каналы — авто-подпапки. |
@@ -108,8 +108,8 @@ pip install -e ".[bot,dev]"
 pytest --cov=youtubot --cov-report=term-missing
 ```
 
-Покрытие ядра — ≥80% (порог зашит в CI). Тесты не ходят в сеть и не запускают
-реальные процессы: `yt-dlp`, `ffmpeg` и Telegram мокаются.
+Покрытие — не ниже 80%, CI падает при снижении. Тесты не ходят в сеть и не
+запускают внешние программы: вместо `yt-dlp`, `ffmpeg` и Telegram — заглушки.
 
 ## Разработка
 
