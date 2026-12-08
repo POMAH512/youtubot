@@ -113,8 +113,7 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
         to_download = [
             t
             for t in selected
-            if not is_known_id(t.get("id"), known_ids)
-            and not is_known(t.get("title", ""), known)
+            if not is_known_id(t.get("id"), known_ids) and not is_known(t.get("title", ""), known)
         ]
         if len(to_download) < len(selected):
             log.info("%d tracks already in library", len(selected) - len(to_download))
@@ -137,9 +136,7 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
             if result:
                 name = Path(result).name
                 video_id = str(track.get("id") or "")
-                downloaded.append(
-                    (name, video_id, str(track.get("duration") or ""))
-                )
+                downloaded.append((name, video_id, str(track.get("duration") or "")))
                 if video_id:
                     downloaded_by_id[video_id] = name
                 log.info("  ok: %s", name)
@@ -194,9 +191,7 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
             text = (
                 format_manifest_entries(manifest_entries)
                 if known_v2
-                else format_manifest_from_files(
-                    [str(entry[0]) for entry in manifest_entries]
-                )
+                else format_manifest_from_files([str(entry[0]) for entry in manifest_entries])
             )
             playlist_file.write_text(text, encoding="utf-8")
             log.info(

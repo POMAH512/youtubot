@@ -34,9 +34,7 @@ def _settings(make_settings, music: Path):
 
 def test_load_known_keeps_id_to_client_norm_map(tmp_path) -> None:
     music = _make_music(tmp_path)
-    (music / "known.txt").write_text(
-        "#v2\nvid1|Кино - Группа крови\nбез id\n", encoding="utf-8"
-    )
+    (music / "known.txt").write_text("#v2\nvid1|Кино - Группа крови\nбез id\n", encoding="utf-8")
 
     ids, norms, v2 = load_known(music)
 
@@ -50,14 +48,9 @@ def test_known_norm_prefers_video_id(tmp_path) -> None:
     norms = {"григорий лепс водопадом"}
 
     # YouTube-название английское, но id известен → норма локального файла.
-    assert (
-        known_norm("Grigory Leps - Waterfall", "vid1", ids, norms)
-        == "григорий лепс водопадом"
-    )
+    assert known_norm("Grigory Leps - Waterfall", "vid1", ids, norms) == "григорий лепс водопадом"
     # Без id — по нормализованному названию.
-    assert known_norm("Кино - Группа крови", "", {}, {"кино группа крови"}) == (
-        "кино группа крови"
-    )
+    assert known_norm("Кино - Группа крови", "", {}, {"кино группа крови"}) == ("кино группа крови")
     assert known_norm("Something Else", "", {}, {"кино группа крови"}) == ""
 
 
@@ -81,9 +74,7 @@ async def test_all_known_v2_still_writes_full_playlist(
     """Все 6 уже в библиотеке → плейлист всё равно выкладывается (играем с диска)."""
     music = _make_music(tmp_path)
     (music / "request.txt").write_text("query", encoding="utf-8")
-    (music / "known.txt").write_text(
-        "#v2\nvid1|кино группа крови\n", encoding="utf-8"
-    )
+    (music / "known.txt").write_text("#v2\nvid1|кино группа крови\n", encoding="utf-8")
     settings = _settings(make_settings, music)
     tracks = [_track("Kino - Gruppa Krovi", "vid1", "4:44")]
 
@@ -103,9 +94,7 @@ async def test_all_known_v2_still_writes_full_playlist(
     assert not (music / "request.txt").exists()
 
 
-async def test_mixed_playlist_keeps_order_and_hints(
-    make_settings, monkeypatch, tmp_path
-) -> None:
+async def test_mixed_playlist_keeps_order_and_hints(make_settings, monkeypatch, tmp_path) -> None:
     """Порядок выдачи сохраняется: новый пункт и знакомый идут как выбраны."""
     music = _make_music(tmp_path)
     (music / "request.txt").write_text("query", encoding="utf-8")
