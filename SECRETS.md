@@ -18,8 +18,7 @@
 
 1. Войти в YouTube в браузере.
 2. Экспортировать куки в формате Netscape (расширение «Get cookies.txt» и аналоги).
-3. Положить файл как `./cookies.txt` рядом с `docker-compose.yml` (в git **не** добавлять,
-   `.gitignore` уже исключает).
+3. Положить файл как `./cookies.txt` рядом с `docker-compose.yml`.
 
 ## Проверки
 
