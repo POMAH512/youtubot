@@ -16,7 +16,7 @@ YouTube music search/download **core** with two thin front-ends:
 | **cli** | `youtubot` | One-shot: search and download N tracks to a folder. |
 
 The core (`config`, `library`, `search`, `download`, `urls`) has **no Telegram
-dependency** — the bot is a thin adapter on top of it.
+dependency** - the bot is a thin adapter on top of it.
 
 ## Architecture
 
@@ -31,7 +31,7 @@ dependency** — the bot is a thin adapter on top of it.
 ```
 
 The worker contract is intentionally file-based: **anything** that drops a
-`request.txt` with a query into a music folder gets a wave of tracks — a bot, a
+`request.txt` with a query into a music folder gets a wave of tracks - a bot, a
 web UI or a script, all decoupled from the download logic.
 
 ## Quickstart
@@ -49,11 +49,11 @@ pulled in as a dependency and provides the JS signature solving.
 
 ### Configuration (environment)
 
-Where each secret must live and how to obtain it — see [`SECRETS.md`](SECRETS.md).
+Where each secret must live and how to obtain it - see [`SECRETS.md`](SECRETS.md).
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `TELEGRAM_BOT_TOKEN` | — | Bot token (bot only). Keep in `.env`, never in git. |
+| `TELEGRAM_BOT_TOKEN` | - | Bot token (bot only). Keep in `.env`, never in git. |
 | `YOUTUBOT_DOWNLOADS_DIR` | `./downloads` | Download root. |
 | `YOUTUBOT_MUSIC_DIRS` | `./downloads/pi:./downloads/pi-browser` | Folders scanned for `request.txt` (`os.pathsep`-separated). |
 | `YOUTUBOT_WEB_CHANNELS_ROOT` | `./downloads/web` | Per-user channels auto-discovered as subfolders. |
@@ -79,13 +79,13 @@ youtubot-bot
 
 Worker contract per music folder:
 
-- `request.txt` — input: the search query.
-- `playlist.txt` — output: the wave manifest — one **real base name** of a
+- `request.txt` - input: the search query.
+- `playlist.txt` - output: the wave manifest - one **real base name** of a
   downloaded file per line (no extension). Titles are normalised conservatively
   (`normalize_title`: letters+digits+spaces, bracket groups dropped only when
   wholly noise); the rule must stay byte-identical with the Pi client.
-- `known.txt` — the local library; matching tracks are not re-downloaded.
-- `*.ogg` — downloaded tracks (Opus).
+- `known.txt` - the local library; matching tracks are not re-downloaded.
+- `*.ogg` - downloaded tracks (Opus).
 
 Full protocol spec: [`docs/CONTRACT.md`](docs/CONTRACT.md) (atomic request writes,
 error-manifest format, deletion rules, dedup).
@@ -134,4 +134,4 @@ your own responsibility. No YouTube content is bundled with this repository.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT - see `LICENSE`.

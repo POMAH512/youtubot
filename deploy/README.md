@@ -18,7 +18,7 @@ Weekly refresh (fresh base + fresh yt-dlp) via cron:
 crontab /home/user/youtubot/deploy/crontab.example
 ```
 
-## Disk hygiene — what grows and how it is bounded
+## Disk hygiene - what grows and how it is bounded
 
 This box is small (10 GB root). Left alone, four things creep up:
 
@@ -47,7 +47,7 @@ sudo sh /home/user/youtubot/deploy/root-setup-logs.sh   # fail2ban + daily size-
   (the single biggest win: the journal was ~1 GB and unbounded);
 - installs `/etc/logrotate.d/youtubot` for the cron redirect logs.
 
-`root-setup-logs.sh` (password login is **kept enabled** — access from many machines):
+`root-setup-logs.sh` (password login is **kept enabled** - access from many machines):
 - `/etc/fail2ban/jail.d/youtubot.local`: `sshd` `bantime 1h → 1d`, plus a `recidive`
   jail (repeat offenders banned for a week across all ports);
 - rewrites `/etc/logrotate.d/rsyslog` to `daily` + `rotate 5` + `maxsize 50M`
@@ -58,7 +58,7 @@ Unban a mistaken ban: `fail2ban-client set sshd unbanip <IP>`.
 
 ### SSH hardening (applied)
 
-`deploy/sshd-hardening.conf` sets `PermitRootLogin prohibit-password` — root logs
+`deploy/sshd-hardening.conf` sets `PermitRootLogin prohibit-password` - root logs
 in by **key only**, while normal users keep password login (so day-to-day access
 from any machine is unchanged). Install as root:
 
