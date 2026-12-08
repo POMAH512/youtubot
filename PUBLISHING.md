@@ -10,7 +10,7 @@
 
 ## 1. История от `<notes-file>` — ✅ уже вычищено
 
-> **Правило: `<notes-file>` никогда не коммитится** (в нём IP/hostkey). Держать в `.gitignore`.
+> **Правило: локальные заметки для агента (`<notes-file>`) не коммитятся.** Держать в `.gitignore`.
 
 Выполнено: `git-filter-repo --path <notes-file> --invert-paths` (HEAD `5ae2a0d`, 14 коммитов),
 force-push, dependabot-ветки со старым blob удалены. Шаги ниже — для справки/повтора. Проверка:
