@@ -23,7 +23,6 @@ __pycache__/
 htmlcov/
 
 # ---- local-only notes (contain server host/IP; never publish) ----
-<notes-file>
 
 # ---- local archives / scratch ----
 tg_request/
