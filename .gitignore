@@ -7,7 +7,7 @@ downloads/
 *.log
 update.log
 
-# ---- bundled tooling / environments (never commit) ----
+# ---- bundled tooling / environments ----
 ffmpeg/
 ffprobe
 pyt11/
