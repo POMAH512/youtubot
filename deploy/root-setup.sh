@@ -3,7 +3,7 @@
 #
 #   sudo sh /home/user/youtubot/deploy/root-setup.sh
 #
-# Idempotent. Does NOT touch sshd (that can lock you out) — it prints the hint.
+# Idempotent. Does NOT touch sshd (that can lock you out) - it prints the hint.
 set -eu
 
 if [ "$(id -u)" -ne 0 ]; then

@@ -242,7 +242,7 @@ def main() -> None:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
     # httpx на уровне INFO печатает полный URL запроса, включая токен бота
-    # (…/bot<id>:<token>/getUpdates) — гасим, чтобы токен не утекал в логи.
+    # (…/bot<id>:<token>/getUpdates) - гасим, чтобы токен не утекал в логи.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     token = _settings.telegram_bot_token
     if not token:

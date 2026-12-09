@@ -9,7 +9,7 @@ from youtubot.library import (
 
 
 def test_normalize_strips_brackets_punctuation_and_case():
-    assert normalize_title("Земфира — Хочешь? (Official Video)") == "земфира хочешь"
+    assert normalize_title("Земфира - Хочешь? (Official Video)") == "земфира хочешь"
 
 
 def test_normalize_removes_years_and_noise_words():
@@ -23,9 +23,9 @@ def test_normalize_empty():
 
 
 def test_is_known_exact_and_fuzzy():
-    known = {normalize_title("Земфира — Хочешь? (Official Video)")}
-    assert is_known("Земфира — Хочешь? (Official Video)", known)
-    assert is_known("Земфира — Хочешь?", {"земфира хочешь официальный клип"})
+    known = {normalize_title("Земфира - Хочешь? (Official Video)")}
+    assert is_known("Земфира - Хочешь? (Official Video)", known)
+    assert is_known("Земфира - Хочешь?", {"земфира хочешь официальный клип"})
     assert not is_known("Совсем другая песня", known)
     assert not is_known("", known)
 
@@ -36,10 +36,10 @@ def test_is_known_ignores_empty_candidate():
 
 
 def test_is_known_does_not_fuzzy_match_short_candidate():
-    # «ай» — подстрока слова «трогай», но короткая норма не должна объявлять
+    # «ай» - подстрока слова «трогай», но короткая норма не должна объявлять
     # длинное название «известным» (иначе сервер не скачивает заказанный трек).
     assert not is_known("группа БУТЫРКА - Не трогай осень", {"ай"})
-    # Точное совпадение короткой нормы — по-прежнему валидно.
+    # Точное совпадение короткой нормы - по-прежнему валидно.
     assert is_known("АЙ", {"ай"})
 
 
@@ -55,10 +55,10 @@ def test_known_norm_ignores_short_id_hint():
 
 def test_load_known_titles_skips_empty_normalized(tmp_path):
     # "..." normalizes to "" and must be dropped; a real title is kept.
-    (tmp_path / "known.txt").write_text("...\nЗемфира — Хочешь?\n", encoding="utf-8")
+    (tmp_path / "known.txt").write_text("...\nЗемфира - Хочешь?\n", encoding="utf-8")
     known = load_known_titles(tmp_path)
     assert "" not in known
-    assert normalize_title("Земфира — Хочешь?") in known
+    assert normalize_title("Земфира - Хочешь?") in known
 
 
 def test_format_manifest():
@@ -85,7 +85,7 @@ def test_normalize_drops_wholly_noise_brackets():
 
 
 def test_normalize_removes_emoji_and_symbols():
-    assert normalize_title("Кино — ❄️ Зима ❄️ (Official)") == "кино зима"
+    assert normalize_title("Кино - ❄️ Зима ❄️ (Official)") == "кино зима"
 
 
 def test_normalize_keeps_letters_digits_and_spaces():

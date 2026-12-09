@@ -220,7 +220,7 @@ async def download_and_convert(
         err_text = stderr.decode("utf-8", errors="replace")
         if _bot_blocked(err_text):
             if i < len(_CLIENTS) - 1:
-                log.warning("YouTube bot-check — trying alternative client")
+                log.warning("YouTube bot-check - trying alternative client")
                 await asyncio.sleep(random.uniform(3, 7))
                 continue
             log.error("YouTube bot-check: enabling cooldown")

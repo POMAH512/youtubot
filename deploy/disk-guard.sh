@@ -5,7 +5,7 @@
 # 2) Deletes stale downloaded media from inactive channels (older than TTL).
 # 3) Warns when the root filesystem drops below a free-space threshold.
 #
-# It does NOT touch the systemd journal or /var/log — those need root; see
+# It does NOT touch the systemd journal or /var/log - those need root; see
 # deploy/README.md for the one-time root setup.
 #
 # Env overrides:

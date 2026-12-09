@@ -118,14 +118,14 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
         if len(to_download) < len(selected):
             log.info("%d tracks already in library", len(selected) - len(to_download))
         if not to_download and not known_v2:
-            # Старый клиент (без #v2) умеет играть только скачанное — нечего
+            # Старый клиент (без #v2) умеет играть только скачанное - нечего
             # выкладывать. Новому (v2) пишем плейлист целиком и ниже.
             request_file.unlink(missing_ok=True)
             log.info("all tracks present; request removed [%s]", music_dir)
             return
 
         music_dir.mkdir(parents=True, exist_ok=True)
-        # (имя файла, video_id, длительность) — для манифеста v2.
+        # (имя файла, video_id, длительность) - для манифеста v2.
         downloaded: list[tuple[str, str, str]] = []
         # video_id → имя файла: чтобы в манифесте новые пункты шли со своим
         # реальным именем, а не с сырым названием YouTube.
@@ -163,10 +163,10 @@ async def process_dir(music_dir: Path, settings: Settings | None = None) -> None
             if removed_names:
                 log.info("removed %d stale file(s): %s", len(removed_names), removed_names)
 
-        # Манифест пишем ПОСЛЕ загрузки. v2 — ВСЯ выборка (плейлист до 6) в
+        # Манифест пишем ПОСЛЕ загрузки. v2 - ВСЯ выборка (плейлист до 6) в
         # порядке выдачи: новые пункты с реальным именем файла (yt-dlp санитайзит
-        # название), уже имеющиеся — с YouTube-названием и ПОДСКАЗКОЙ (4-е поле:
-        # норма локального файла из known.txt) — клиент сыграет их с диска.
+        # название), уже имеющиеся - с YouTube-названием и ПОДСКАЗКОЙ (4-е поле:
+        # норма локального файла из known.txt) - клиент сыграет их с диска.
         # Legacy-клиенту (без #v2) по-прежнему только скачанные имена.
         manifest_entries: list[tuple] = []
         if known_v2:

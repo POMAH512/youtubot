@@ -16,11 +16,11 @@ def get_youtube_mix_playlist(track_url: str) -> str:
 
 
 def video_candidates(entries: Any) -> list[tuple[str, str]]:
-    """Возвращает ``(url, title)`` для каждой записи — реального видео, по порядку.
+    """Возвращает ``(url, title)`` для каждой записи - реального видео, по порядку.
 
     ``ytsearch`` может вернуть канал или плейлист; из них нельзя сделать Mix,
     поэтому пропускаем их (у каналов id из 24 символов, начинающийся с ``UC``,
-    id видео — 11 символов).
+    id видео - 11 символов).
     """
     candidates: list[tuple[str, str]] = []
     for entry in entries or []:
