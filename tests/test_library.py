@@ -1,3 +1,5 @@
+import pytest
+
 from youtubot.library import (
     format_manifest,
     format_manifest_from_files,
@@ -10,6 +12,11 @@ from youtubot.library import (
 
 def test_normalize_strips_brackets_punctuation_and_case():
     assert normalize_title("Земфира - Хочешь? (Official Video)") == "земфира хочешь"
+
+
+@pytest.mark.parametrize("dash", ["-", "\u2013", "\u2014", "\u2011"])
+def test_normalize_handles_dash_variants(dash: str):
+    assert normalize_title(f"Земфира {dash} Хочешь? (Official Video)") == "земфира хочешь"
 
 
 def test_normalize_removes_years_and_noise_words():
