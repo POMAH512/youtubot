@@ -508,6 +508,7 @@ async def test_start_help_status_and_echo(monkeypatch):
 def test_main_builds_application_and_polls(monkeypatch):
     added: list = []
     polled: list = []
+    built: list = []
 
     class FakeApp:
         def add_handler(self, handler):
@@ -517,10 +518,21 @@ def test_main_builds_application_and_polls(monkeypatch):
             polled.append(kwargs)
 
     class FakeBuilder:
+        def __init__(self):
+            self.timeouts: dict = {}
+
+        def __getattr__(self, name):
+            def setter(value):
+                self.timeouts[name] = value
+                return self
+
+            return setter
+
         def token(self, _token):
             return self
 
         def build(self):
+            built.append(self.timeouts)
             return FakeApp()
 
     class FakeApplication:
@@ -535,6 +547,8 @@ def test_main_builds_application_and_polls(monkeypatch):
 
     assert len(added) == 5
     assert len(polled) == 1
+    assert built[0]["read_timeout"] >= 30
+    assert built[0]["media_write_timeout"] >= 60
 
 
 def test_main_exits_without_token(monkeypatch):

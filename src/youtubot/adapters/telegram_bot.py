@@ -248,7 +248,18 @@ def main() -> None:
     if not token:
         raise SystemExit("TELEGRAM_BOT_TOKEN is not set")
 
-    application = Application.builder().token(token).build()
+    # Дефолтные таймауты PTB (read/write 5 с, media_write 20 с) слишком малы:
+    # загрузка аудио на несколько МБ + ответ Telegram дают "Timed out".
+    application = (
+        Application.builder()
+        .token(token)
+        .connect_timeout(30)
+        .read_timeout(120)
+        .write_timeout(120)
+        .media_write_timeout(300)
+        .pool_timeout(60)
+        .build()
+    )
     application.add_handler(CommandHandler("start", _start))
     application.add_handler(CommandHandler("help", _help))
     application.add_handler(CommandHandler("status", _status))
